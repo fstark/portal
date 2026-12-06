@@ -29,10 +29,12 @@ Our analysis:
 * [hardware](hardware.md): Hardware specs, details and datasheets
 * [findings](findings.md): Software reverse-engineering and some history
 * [filesystem](filesystem.md): Anatomy of the floppy disks & Prologue filesystem
+* [prologue](prologue.md): Using Prologue on the Portal, the basics
 * [machines](machines.md): List of known machines and their revisions
 
-The following two French books are a very good resource for the Prologue operating system:
-* R2E - Prologue:
+The following two French books are a very good resource for the Prologue operating system.
+The links below now ask for a login on forum.classic-computing.de (checked 2026-12-06).
+* R2E - Prologue (December 1979): [local copy](r2e_prologue.pdf)
   * [Greyscale (OCR)](https://oldcomputers.dyndns.org/public/pub/rechner/olympia/boss/manual/r2e_prologue_(gris).pdf)
   * [Black & White (OCR)](https://oldcomputers.dyndns.org/public/pub/rechner/olympia/boss/manual/r2e_prologue_(noir-et-blanc).pdf)
   * [Color](https://oldcomputers.dyndns.org/public/pub/rechner/olympia/boss/manual/r2e_prologue_(la_source).pdf)

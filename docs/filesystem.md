@@ -73,7 +73,7 @@ Similar to CP/M, the exact filesize is not known. It's a multiple of the granule
 
 Sources:
 
-R2E Prologue documentation: https://oldcomputers.dyndns.org/public/pub/rechner/olympia/boss/manual/r2e_prologue_(noir-et-blanc).pdf
+R2E Prologue documentation: [r2e_prologue.pdf](r2e_prologue.pdf) (the link it came from, https://oldcomputers.dyndns.org/public/pub/rechner/olympia/boss/manual/r2e_prologue_(noir-et-blanc).pdf, now asks for a login)
 
 
 ## Example
