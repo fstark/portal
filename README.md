@@ -1,5 +1,9 @@
 # R2E/CCMC Portal
 
+**Try an emulated Portal in your browser: https://fstark.github.io/pc1211/portal/**
+(boot ROM, Prologue and a PC-1211 written for it; the emulator lives in the
+[pc1211](https://github.com/fstark/pc1211) repo for now)
+
 The Portal is a computer co-designed by CCMC and R2E, released in 1980 to the French market.
 
 Why spend valuable time on a weird French luggable computer designed for accountants?
