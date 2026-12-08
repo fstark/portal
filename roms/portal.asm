@@ -891,6 +891,8 @@ hex_max_digits:
 ; Infinite keyboard echo loop. Displays typed characters on
 ; the 32-char LED display. Wraps on line full, CR resets to
 ; start. No exit — only hardware reset returns to monitor.
+; B counts one ahead after a CR, so a line holds 31 characters
+; after a CR and 32 after a wrap (seen in the emulator).
 ; ============================================================
 cmd_terminal:
 	mvi	b,9                  ; initial column position (after prompt)

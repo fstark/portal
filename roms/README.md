@@ -85,9 +85,8 @@ emulator, whose RAM starts as zeros (`nop`s), the CPU slides up to
 F800H and the monitor starts again **seen**; on the real machine, RAM
 holds whatever it held: a crash, probably **guess**.
 
-[portal_findings.md](portal_findings.md): what else the code shows, and
-what the real machine has to settle (the CPU's and the floppy
-controller's clocks among them).
+[portal_findings.md](portal_findings.md): what the real machine has to
+settle (the CPU's and the floppy controller's clocks among them).
 
 ### MOS records
 
