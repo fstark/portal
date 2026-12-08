@@ -1,0 +1,6 @@
+ AVEC LES ELEMENTS DU VOL. ORIGINE
+;       ---------------------------------------------------
+        LD      HL,(DESC1)
+        LD      (DES),HL        RANGT. NUM. RESSOUR.+NUM. UNITE
+        LD      HL,BUF1 RANGT. ADR. BUF1
+        LD      (DES+3),

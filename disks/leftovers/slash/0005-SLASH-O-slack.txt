@@ -1,0 +1,52 @@
+NTRE 2 CAR.
+	JP	Z,DIR10		;NON * EN FIN
+	LD	HL,DNF+2
+	ADD	A,L
+	LD	L,A
+	LD	A,H
+	ADC	A,0
+	LD	H,A
+	INC	HL
+	LD	A,(HL)
+	CP	20H
+	LD	A,SFI
+	JP	NZ,VISER	;* ENTRE 2 CAR.  ERREUR
+DIR10	POP	AF
+DIR11	LD	A,SFI
+	JP	NZ,VISER	;ERREUR SI PAS DE NOM DE VOLUME
+	LD	A,(ZONE)
+	CP	CR
+	JP	NZ,DIRF	; SAUT SI COMMANDE VIDE
+	JP	DIRV0	; DIRECTORY VOLUME
+*EJECT
+ 
+;************************************************
+;						*
+;	VERIFICATION OPTION LIS=LO		*
+;	--------------------------		*
+;						*
+;************************************************
+;
+;	ENTREE	HL = ADR. COMMANDE
+;
+;	SORTIE	Z=1 -> OPTION LIS=LO(CR OU ,) PRESENTE
+;		       (IMPP) = 1
+;		       HL POINTE SUR LE CR OU DERRIERE LA ,
+;			A = SEPARATEUR (CR OU VIRG)
+;		       DE SAUVEGARDES
+;		Z=0 -> OPTION NON PRESENTE
+;		       DE-HL SAUVEGARDES
+;			A = 0FFH
+;
+;--------------------------------------------------
+ 
+LISLO
+ 
+	PUSH	DE
+	PUSH	HL
+	LD	DE,MLISLO	; MESSAGE
+	LD	C,6	; LONGUEUR
+ 
+LISLO1	LD	A,(DE)
+	CP	(HL)
+	JP	NZ,LISLO3	; IN@

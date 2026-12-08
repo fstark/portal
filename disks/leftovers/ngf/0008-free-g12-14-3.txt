@@ -1,0 +1,39 @@
+ -> NON INITIALISE
+	RET
+;
+;	ALLOCATION MEMOIRE
+;	------------------
+;
+INIT1	CP	1
+	RET	NZ	; BY-PASS
+;
+	LD	(TNLOG),HL	; SAUV. ADR. TABLE DES NUMEROS LOGIQUES
+;
+	EX	DE,HL
+	LD	A,(NNLOG)
+	LD	L,A
+	XOR	A
+	LD	H,A	; HL = NB. MAX NUM. LOG.
+	ADD	HL,HL	; * 2
+	ADD	HL,HL	; * 4
+	ADD	HL,HL	; * 8
+	ADD	HL,HL	; *16
+	ADD	HL,HL	; *32
+	ADD	HL,HL	; *64	; 64 OCTETS / NUM. LOG.
+	LD	(LTNLOG),HL	; SAUV. LONG. TABLE
+	ADD	HL,DE	; HL = NLLE ADRESSE MEMOIRE DISPONIBLE
+;
+	RET
+*EJECT
+;****************************************************************
+;								*
+;	T A B L E   D E S   F O N C T I O N S   D U   N G F 	*
+;								*
+;****************************************************************
+ 
+TFNGF	EQU	$
+ 
+	DEFB	60H	;LECTURE
+	DEFW	LCFC
+ 
+	DEFB	0A0H	;ECR

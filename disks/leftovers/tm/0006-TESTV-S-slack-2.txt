@@ -1,0 +1,3 @@
+Attention you have now a new resource : 'TM' and the overlay loading adress
+has been modified . After if you need the memory field taken by the resource
+'TM' reload the system .

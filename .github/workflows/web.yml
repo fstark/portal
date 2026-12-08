@@ -1,0 +1,70 @@
+# The checks, then the online Portal published on GitHub Pages
+# (https://fstark.github.io/portal/): the emulator's web build
+# (emulator/sdl, the `web` preset), its wasm holding the boot ROM
+# (roms/portal.bin) and the built-in disks (emulator/sdl/disks/, the
+# archive's 0010 and 0022 among them).
+# Pages must be set to deploy from GitHub Actions (Settings → Pages → Source).
+name: web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: 7.0.1  # the version the web build was made with
+
+jobs:
+  # make check-tests: every test, the links. The page is built and
+  # published only when it passes.
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        run: make check-tests
+
+  build:
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Emscripten SDK
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+          sudo apt-get install -y ninja-build
+      - name: Build
+        working-directory: emulator/sdl
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          cmake --preset web
+          cmake --build --preset web
+      - name: Site
+        run: |
+          mkdir -p site
+          cp emulator/sdl/build/web/portal.html site/index.html
+          cp emulator/sdl/build/web/portal.js emulator/sdl/build/web/portal.wasm site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -8,7 +8,7 @@
 
 * At least two tantalum capacitors are dead
 
-* Start of portal [boot rom disassembly](../roms/portal.asm)
+* Start of portal [boot rom disassembly](https://github.com/fstark/portal/blob/4323eae42bdb4f60a056e7889b532a225de2a515/roms/portal.asm)
 
 ## 2024-11-16
 
@@ -20,6 +20,6 @@
 
 * Made a custom rom [that display "PORTAL"](../images/boot1.jpg)
 
-* Created a [debug ROM](../roms/debug.asm) for next session (display test/keyboard test/ram test)
+* Created a [debug ROM](../debug/debug.asm) for next session (display test/keyboard test/ram test)
 
 * Floppy does not seek to track zero. Reading look flacky. Alto took it to give it some love.

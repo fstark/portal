@@ -1,0 +1,1 @@
+E  RET     RETURN  RIGHT   ROUN    SEARCH  SGN     SHR     SHL     SIN     SPACE   SQR     STAT    STOP    STRN    SUBSTR  TAB     TABV    TAN     TRAN    UP      VAL     VPTR    WAIT    WRITE

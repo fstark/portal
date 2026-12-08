@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micral Portal</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #28282c; overflow: hidden; }
+  canvas { display: block; outline: none; }
+  #status {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #bbb; font: 16px/1.4 system-ui, sans-serif; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<div id="status">Loading the Portal…</div>
+<script>
+  const status = document.getElementById('status');
+  // ?report: every message and error also sent to the server as a request
+  // (a local server's log shows them; for debugging a browser one cannot see)
+  const report = new URLSearchParams(location.search).has('report')
+    ? (kind, text) => fetch('report?' + kind + '=' + encodeURIComponent(text)).catch(() => {})
+    : () => {};
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    setStatus(text) {
+      status.textContent = text;
+      status.style.display = text ? 'flex' : 'none';
+      report('status', text);
+    },
+    // SDL's fill-document mode puts the canvas back before its next sibling
+    // when it leaves it: the canvas last in the body, there is none to lose
+    preRun: [() => document.body.appendChild(document.getElementById('canvas'))],
+    print: (text) => { console.log(text); report('out', text); },
+    printErr: (text) => { console.warn(text); report('err', text); },
+  };
+  window.addEventListener('error', (e) => report('error', e.message + ' ' + (e.error?.stack || '')));
+  window.addEventListener('unhandledrejection', (e) => report('rejection', String(e.reason?.stack || e.reason)));
+  // SDL's fill-document window hides the body's other elements: the status
+  // goes under <html> to stay in view while loading.
+  document.documentElement.appendChild(status);
+  status.style.zIndex = '2';
+  window.addEventListener('click', () => Module.canvas.focus());
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

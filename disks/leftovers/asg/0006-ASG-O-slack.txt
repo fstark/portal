@@ -1,0 +1,365 @@
+---
+VIRG	EQU	','	;VIRGULE
+RC	EQU	0DH	;RET. CHAR.
+RCLF	EQU	0D0AH	;RET. CHART. + LINE FEED
+ETX	EQU	03	;FIN DE MESSAGE
+BELL	EQU	07H
+CTLZ	EQU	1AH	;FIN FICHIER SOURCE
+;
+;	ERREURS
+;	-------
+?SFI	EQU	30	;ERREUR SYNTAXE
+?INEX	EQU	40	;FICHIER INEXISTANT
+*EJECT
+;
+;
+;	DEBUT
+;	-----
+;
+ASSIG	EQU	$
+	NOP
+;
+;
+;	ACQUISITION DES PARAMETRES
+;	--------------------------
+	LD	HL,0
+	ADD	HL,SP	;HL = ADR. DEB. COMMD.
+	LD	A,(HL)
+	CP	RC
+	JP	NZ,SA00
+	LD	C,VIRG
+	CALL	CO	;EDIT VIRGULE
+	LD	HL,MCOMD
+	LD	(HL),0FFH	;LG. MAX COMMD.
+	CALL	CLAV
+	INC	HL
+;
+;	RECHERCHE DANS TABLE DES BRANCHEMENTS
+;	--------------------------------------
+SA00
+	LD	A,(HL)
+	CP	RC	;RET CHART ?
+	JP	Z,SF998	;ERR. SYNTAXE
+	CP	','
+	JP	Z,SF998	;ERR. SYNTAXE
+;
+	LD	DE,TAB
+SA10	LD	A,(DE)
+	CP	0FFH	;FIN TABLE ?
+	JP	Z,SA40 ;OUI, ATTENTE D'UN NOM DE FICH.
+	CALL	CPZ2	;EGALITE DES ENTREES ?
+	JP	NZ,SA20
+;
+	INC	HL
+	LD	A,(HL)
+	CP	RC	;RET CHART ?
+	JP	Z,SA15
+	CP	','
+	JP	NZ,SA30	;ATTENTE D'UN NOM DE FICH.
+	INC	HL
+SA15	EX	DE,HL	;SAUV. POINT COMMD
+	INC	HL
+	LD	A,(HL)
+	INC	HL
+	LD	H,(HL)
+	LD	L,A
+	JP	(HL)	;SAUT AU TRAITEMENT
+;
+SA20	DEC	HL
+	INC	DE
+	INC	DE
+	INC	DE
+	JP	SA10
+;
+;	A PRIORI DEMANDE D'IMP. DE FICHIER
+;	-----------------------------------
+SA30	DEC	HL
+	DEC	HL
+SA40	EX	DE,HL
+	JP	SI00
+*EJECT
+;
+;	TABLE DES MNEMONIQUES
+;	---------------------
+TAB	DEFWD	'CI'
+	DEFW	SB00
+;
+	DEFWD	'LO'
+	DEFW	SC00
+;
+	DEFWD	'AF'
+	DEFW	SC200
+;
+	DEFWD	'AI'
+	DEFW	SI200
+;
+	DEFB	0FFH	;FIN DE TABLE
+*EJECT
+;****************************************************************
+;								*
+;	TRAITEMENT D'UNE ASSIGNATION CLAVIER 			*
+;		CI,NOMFIC.....					*
+;****************************************************************
+;
+;
+;	TEST PRESENCE DU MODULE SYSTEME
+;	-------------------------------
+SB00	EQU	$
+	LD	HL,ZCIFC
+	CALL	TPMOD
+;
+;	ANALYSE DU NOM DE FICHIER
+;	-------------------------
+	LD	B,(HL)	;SAUV. INDIC.
+	INC	HL
+	INC	HL
+	INC	HL
+	EX	DE,HL	;DE = ADR. ZONE DONNEES DE CIFC
+	CALL	ANFC
+	JP	NZ,SF998	;ERREUR SYNTAXE
+	CP	RC
+	JP	Z,SB10	;PAS DE PARAMETRES
+	LD	A,B
+	CP	0FFH	;PARAM. PERMIS ? (OUI SI INDIC # 0FF)
+	JP	NZ,SB15	;OUI
+	LD	HL,MPINT
+	JP	ABORTM
+SB10	DEC	HL
+SB15	LD	(SADR),HL	;SAUV. ADR. DES PARAM.
+;
+	LD	HL,9
+	ADD	HL,DE
+	LD	A,(HL)
+	CP	' '	;TYPE A BLANC ?
+	JP	NZ,SB20	;NON
+	LD	(HL),'S'	;OUI,TYPE 'S'
+;
+;	INIT. PT. BUFFER DE CIFC
+;	------------------------
+SB20	EX	DE,HL
+	PUSH	HL	;SAUV. ADR. DESCRIPT. D'OUVERT.
+	DEC	HL
+	DEC	HL
+	LD	(HL),0FFH	;INIT. POINT. BUFF.
+	DEC	HL
+	LD	(HL),0	;INIT INDIC
+;
+;	INIT. DU DESCRIPT. DE LECTURE
+;	-----------------------------
+	LD	DE,24
+	ADD	HL,DE	;HL = ADR. DU BUFF.
+	CALL	INTDES
+	EX	DE,HL	;SAUV. ADR. NUM. LOGIQUE
+;
+;	TEST PRESENCE DU FICHIER
+;	------------------------
+	POP	HL
+	PUSH	DE	;SAUV. ADR. NUM. LOG.
+	CALL	OPFC	;OUVERTURE
+	JP	NZ,SF999
+	POP	HL	;REST. ADR. NUM. LOG.
+	LD	(HL),B	;RANG. NUM. FICHIER
+	CALL	CLFC
+;
+;	TRANSFERT DES PARAMETRES REELS DANS ZONE DE CIFC
+;	------------------------------------------------
+	EX	DE,HL
+	LD	HL,7+256
+	ADD	HL,DE	;HL = ADR. DE LA ZONE PARAMETRE
+	EX	DE,HL
+	LD	HL,(SADR)
+SB40	LD	A,(HL)
+	LD	(DE),A
+	INC	HL
+	INC	DE
+	CP	RC	;FIN DES PARAMETRES ?
+	JP	NZ,SB40
+;
+;	MODIF. DU RELAI
+;	---------------
+	LD	HL,(ZCIFC)
+	DEC	HL
+	DEC	HL	;HL = ADR. MODULE CIFC
+	LD	A,(HL)
+	INC	HL
+	LD	H,(HL)
+	LD	L,A
+	LD	(CI+1),HL
+	JP	INTR	;RETOUR SYSTEME
+	EJECT
+;****************************************************************
+;								*
+;	TRAITEMENT D'UNE ASSIGNATION D'IMPRIMANTE		*
+;	----------------------------------------		*
+;		LO.......					*
+;****************************************************************
+;
+SC00
+;	TEST PRESENCE DU MODULE SYSTEME
+;	-------------------------------
+	LD	HL,ZLOFC
+	CALL	TPMOD
+;
+;----------------------------------------------------------------
+;
+;	TRAITEMENT ASSIGNATION
+;		LO,NOMFIC
+;
+;----------------------------------------------------------------
+	PUSH	DE	;SAUV. ADR. DANS COMMD
+;
+;	TEST SI DEJA DANS ASSIGNATION
+;	------------------------------
+	DEC	HL
+	DEC	HL
+	LD	DE,LO+1
+	CALL	CPZ2	;TEST RELAI DEJA MODIFIE
+	JP	NZ,SC20
+	LD	HL,MEPM	;ERREUR : IMPR. DEJA SUBSTITUEE
+	JP	ABORTM
+;
+;	ANALYSE DU NOM DU FICHIER
+;	-------------------------
+SC20	LD	DE,64+4
+	ADD	HL,DE	;HL = ADR. DESCRIPT.
+	EX	DE,HL
+	POP	HL	;REST. ADR. DANS COMMD
+	LD	A,(HL)
+	CP	RC
+	JP	Z,SF998
+	CALL	ANFC
+	JP	NZ,SF998
+	CP	RC
+	JP	NZ,SF998
+;
+	LD	HL,9
+	ADD	HL,DE
+	LD	A,(HL)
+	CP	' '	;TYPE FICHIER A BLANC ?
+	JP	NZ,SC30
+	LD	(HL),'S'	;OUI,TYPE 'S'
+;
+;	INIT. DU DESCRIPT. D'ECRITURE
+;	-----------------------------
+SC30	LD	DE,12
+	ADD	HL,DE	;HL = ADR. BUFFER D'ECRITURE
+	CALL	INTDES	;INIT DESCRIPT. D'ECRITURE
+	LD	(HL),0	;NUM. LOG. A ZERO
+;
+;	MAJ PTBUF
+;	SAUVEGARDE RELAI LO
+;	MODIFICATIONS DU RELAIS DANS PSYS
+;	---------------------------------
+	LD	HL,(ZLOFC)
+	PUSH	HL	;SAUV. POINT
+	LD	(HL),0	;PTBUF = 0
+;
+;	SAUV. RELAI LO
+	INC	HL
+	LD	DE,LO+1
+	LD	A,(DE)
+	LD	(HL),A
+	INC	HL
+	INC	DE
+	LD	A,(DE)
+	LD	(HL),A
+;
+;	MODIFICATION DU RELAIS DANS PSYS
+	POP	HL
+	DEC	HL
+	DEC	HL
+	LD	A,(HL)
+	INC	HL
+	LD	H,(HL)
+	LD	L,A
+	LD	(LO+1),HL
+	JP	INTR	;RETOUR SYSTEME
+;----------------------------------------------------------------
+;
+;	RESTITUTION SORTIE IMPRIMANTE
+;	-----------------------------
+;		AF
+;----------------------------------------------------------------
+;
+;
+;	TEST PRES. DU MODULE SYSTEME
+;
+SC200	LD	HL,ZLOFC
+	CALL	TPMOD
+;
+;
+	LD	A,(DE)
+	CP	RC
+	JP	NZ,SF998
+;	TEST SI ASSIGNATION DEJA EN COURS
+;	-------------------------------
+	DEC	HL
+	DEC	HL
+	LD	DE,LO+1
+	CALL	CPZ2
+	JP	NZ,INTR		;RETOUR
+	INC	HL
+	LD	C,(HL)	;C = PTBUF
+	LD	DE,64+3+2
+	ADD	HL,DE	;HL = ADR. DU NOM DE FICHIER
+	CALL	OKFIC	;CONFIRMATION DE LA DESACTIVATION
+	JP	NZ,INTR	;NON
+	DEC	HL
+	DEC	HL
+;
+;	RANGT. CTLZ ET ECRITURE DERNIER SECTEUR
+;	---------------------------------------
+	CALL	OPFC	;OUVERTURE
+	JP	NZ,SC280	;ERREUR
+	LD	DE,14
+	ADD	HL,DE	;HL,ADR. DESCRIPT. D'ECRITURE
+	LD	(HL),B	;RANGT. NUM. LOGIQ.
+	PUSH	HL	;SAUV. ADR. DESCRIPT.
+	LD	DE,7	;LG. DESCRIPT. ECRITURE
+	ADD	HL,DE	;HL = ADR. BUFFER
+	LD	B,0
+	ADD	HL,BC	;HL = ADR. DU CARACT. A RANGER
+	LD	(HL),CTLZ
+SC220	INC	HL
+	INC	C
+	JP	Z,SC230
+	LD	(HL),' '	;BLANCS DANS LA FIN DU BUFFER
+	JP	SC220
+SC230	POP	HL
+	CALL	ECFC	;ECRITURE
+	JP	NZ,SF999
+	CALL	CLFC	;FERMETURE
+;
+;	RETABLISSEMENT DU RELAIS
+;	------------------------
+SC250	LD	HL,(ZLOFC)
+	INC	HL
+	LD	DE,LO+1
+	LD	A,(HL)
+	LD	(DE),A
+	INC	HL
+	INC	DE
+	LD	A,(HL)
+	LD	(DE),A
+	JP	INTR
+;
+;	CAS D'UN FICHIER INEXISTANT
+;	---------------------------
+SC280	CP	@INEX
+	JP	NZ,SF999
+	LD	DE,14
+	ADD	HL,DE
+	LD	DE,5
+	ADD	HL,DE
+	LD	A,(HL)
+	INC	HL
+	OR	(HL)
+	OR	C
+	JP	Z,SC250	;CAS : ADR. SECT. = 0 ET NB. CARCT. = 0
+	LD	A,@INEX
+	JP	SF999
+	EJECT
+;****************************************************************
+;								*
+;	TRAITEMENT D'UNE IMPRESSION DE FICHIER			*
+;

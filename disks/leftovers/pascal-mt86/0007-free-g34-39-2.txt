@@ -1,0 +1,69 @@
+
+
+
+
+             Pascal/MT+86 Release 3.0 Manual Errata
+             --------------------------------------
+
+             There are a number of discrepancies in the manual as it was, 
+        of necessity, printed before the software was complete. They are
+        described below.   In addition, the ASMT-86 manual is included on 
+        your  disk  and  not on paper to expidite delivery of  this  pre-
+        release to you.  To print it use:
+
+                 PIP LST:=ASMTMAN.DOC[T8P60]{
+
+
+        1.    In addition to a .R86 file on the relocatable file disk the 
+        compiler  produces  a .ERR file containing all  o
+
+             Pascal/MT+86 Release 3.0 Utility Program Operation
+                            (continued)
+
+        Program   CONCAT
+
+        Synopsis  CONCAT one-or-more-filespecs {redirs}
+
+        Usage
+
+             CONCAT with no parameters will copy lines of input from  the 
+        console and echo them to the console.  End-of-file on the console 
+        is  denoted  by  a  line with just ^Z  followed  by  return.   By 
+        redirecting  the output via '>' this can be used to  create  text 
+        files  much  more quickly than using an editor.   Of  course  you 
+        can't  change any lines other than the one you are entering.
+
+             CONCAT  with one or more filespecs specified will  read  its 
+        input  from  these files and write to  the  console.   Again,  by 
+        redirectiong the output via '>' this can be routed to a file,  to 
+        the printer, etc.
+
+             CONCAT  with no filenames but its input redirected will read 
+        from  this file and write to the console or as specified  by  any 
+        output  redirection.   In  this  mode it becomes  an  ASCII  file 
+        copier, albeit not a very fast one.
+
+        Examples
+
+             CONCAT
+             Copy console to console
+
+             CONCAT >myfile.txt
+             Copy console to myfile.txt
+
+             CONCAT <fileone.abc >filetwo.def
+             Copy file fileone.abc to filetwo.def
+
+             CONCAT fileone.abc >filetwo.def
+             Same as preceeding example except not using redirected
+             input
+
+             CONCAT *.src >LST:
+             Copy all .src files to the printer
+
+             CONCAT *.bld
+             Copy all .bld files to the console
+
+             CONCAT *.a *.b *.c >myfile.d
+             Concatenate all .a, .b and .c files together and
+             write the output to myfile.d

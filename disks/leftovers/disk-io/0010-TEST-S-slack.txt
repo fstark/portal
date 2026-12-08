@@ -1,0 +1,77 @@
+          *****************
+;
+;    N.B.  - LES PARAMETRES DE FORMAT DOUBLE OCTET
+;            SONT EN NOTATION INVERSEE
+;          - LE CODE FONCTION PEUT ETRE :
+;		/00  DEMANDER CARACTERISTIQUES
+;            /40  LECTURE ENREGISTREMENT
+;            /80  ECRITURE ENREGISTREMENT AVEC VERIF. POST. PIST
+;            /82  ECRITURE ENREGISTREMENT SANS VERIF. POST. PIST
+;            /49  DEMANDER LE STATUS DE L'UNITE
+;          - L'UNITE : (0-3)
+;	    - LONGUEUR MULTIPLE DE 256 OCTETS
+;          - L'ADRESSE SECTEUR DESIGNE LE PREMIER
+;            SECTEUR DE L'ENREG. (COMPTE A PARTIR DU
+;                                           SECTEUR 0)
+	EJECT
+;***************************************************************
+;				                               *
+;	DESCRIPTIONS DES ERREURS	                       *
+;				                               *
+;***************************************************************
+;
+;
+;     LE CODE REPONSE EST RESTITUE DANS LE REGISTRE A
+;	ET FLAG Z ACCORDE
+;     LES REPONSES POSSIBLES SONT LES SUIVANTES
+;          00  OK - COMMANDE EXECUTEE
+;          01  SUPPORT NON PRET
+;          02  ERREUR DE LECTURE
+;          03  ERREUR PISTE
+;          04  ERREUR PARAM. D'APPEL OU DEBORD. VOLUME
+;          05  PROTECTION ECRITURE
+;          07  ERREUR DE SYNCHRONISATION
+;          0B  ERREUR EN ECRITURE
+;          0F  ERREUR SECTEUR
+;
+;
+;**    ERREURS
+;
+ENPT	EQU	1	;PERIPHERIQUE NON PRET
+ELEC	EQU	2	;ERREUR DE LECTURE
+ERPT	EQU	3	;ERREUR DE PISTES
+DEBD	EQU	4	;DEBORDEMENT DU SUPPORT
+DSIN	EQU	4	;DESCRIPTEUR INCORRECT
+PROT	EQU	5	;PROTECTION EN ECRITURE
+ESYC	EQU	7	;ERREUR DE SYNCHRONISATION
+ERLC	EQU	0BH	;ERREUR DE RELECTURE APRES ECRITURE
+ESCT	EQU	0FH	;MAUVAIS SECTEUR
+;***************************************************************
+;				                               *
+;	PARAMETRES DE LA RESSOURCE	                       *
+;				                               *
+;***************************************************************
+;
+;
+NEEC	EQU	10	;NB ESSAI EN ECRITURE
+NELC	EQU	10	;NB ESSAI EN LECTURE
+NEPP	EQU	5	;NB. ESSAI POSITIONNEMENT PISTE
+;
+;
+;
+NUF	EQU	4	;NB. UNITE FLOPPY
+;
+NSEM	EQU	2	;NUM. DE SEMAPHORE
+;
+; ***	FONCTIONS
+;
+FLECT	EQU	40H	;LECTURE
+FECRT	EQU	80H	;ECRITURE
+FPREM	EQU	82H	;ECRITURE SANS VERIF PISTE
+FCART	EQU	49H	;STATUS DE L'UNITE
+	EJECT
+;***************************************************************
+;				                               *
+;	DESCRIPTION DES OCTETS D'ENTREE/SORTIE MEMOIRE	       *
+;				                               *
+;**

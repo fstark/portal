@@ -97,7 +97,7 @@ the printer is easier to read.
 
 The manual's assembler, `AZM`, is not on the Portal disks; `TR`, a
 compiler for R2E's BAL language, is. `EX`, `ASG`, `IMP`, `TELECOM`,
-`STATUS` are not in the manual ([software](../software/README.md)).
+`STATUS` are not in the manual ([software](../disks/software.md)).
 
 ## Errors
 

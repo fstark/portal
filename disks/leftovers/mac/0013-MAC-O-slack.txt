@@ -1,0 +1,355 @@
+(DE),A
+;
+;     NOTATION SYMB. EQU
+;
+PY25	INC	DE
+	LD	A,B
+	AND	0A0H	BIT EQU+SET
+	JP	Z,PY30
+	CP	020H	BIT EQU
+	LD	A,'='
+	JP	Z,PY28
+	LD	A,'#'
+PY28	LD	(DE),A
+;
+;     TRANSFERT DU SYMBOLE
+;
+PY30	INC	DE
+	LD	C,6	NB DE CARACT.
+PY35	LD	A,(HL)
+	LD	(DE),A
+	INC	HL
+	INC	DE
+	DEC	C
+	JP	NZ,PY35
+	INC	DE	BLANC
+;
+;     TRANSFERT DE LA VALEUR
+;
+	LD	A,(HL)
+	PUSH	AF	SAUVEG. PDS FORT DS STACK
+	INC	HL
+	LD	C,(HL)	C <- PDS AIBLE
+	EX	DE,HL	HL <- ADR. DS BOUT
+	LD	A,B
+	AND	4	TEST SI EXTRN
+	JP	Z,PY40
+	POP	AF	CAS EXTRN
+	XOR	A
+	CALL	BNHX
+	XOR	A
+	CALL	BNHX	PROD. DE 0000
+	JP	PY50
+PY40	POP	AF	CAS NON EXTRN
+	CALL	BNHX
+	LD	A,C
+	CALL	BNHX
+;
+;     NOTATION ENTRY
+;
+PY50	LD	A,B	HL EST LE PT. DS BOUT
+	AND	02H
+	JP	Z,PY60
+	LD	(HL),'-'
+;
+;     NOTATION T-A-X
+;
+PY60	INC	HL
+	LD	A,B
+	AND	4	BIT EXTRN
+	JP	Z,PY70
+	LD	(HL),'X'	CAS EXTRN
+	JP	PY80
+PY70	LD	A,B	CAS ABSOLU - TRANSLAT.
+	RRCA
+	LD	(HL),'T'
+	JP	C,PY80
+	LD	(HL),'A'
+;
+;     FIN DE TRAITEMENT
+;
+PY80	INC	HL
+	EX	DE,HL	DE POINTE SUR Z. SUIVT DE BOUT
+	POP	HL
+	LD	B,0
+	LD	C,9
+	ADD	HL,BC	HL POINTE SUR POSTE SUIVT DE TSYM
+	POP	BC
+	RET
+;*******************************************************
+;                                                      *
+;    MISE EN ORDRE ALPHABETIQUE DE LA T. DES SYMBOLES  *
+;                                                      *
+;*******************************************************
+TRIM	EQU	$
+	LD	HL,(PDTSYM)
+TM00	LD	A,(HL)
+	AND	A
+	RET	Z	FIN DE TABLE ODRE TERMINE
+	PUSH	HL
+TM10	LD	D,H	RECHERCHE DU PLUS PETIT SYMB.
+	LD	E,L
+TM20	LD	BC,9
+	ADD	HL,BC
+	LD	A,(HL)
+	AND	A
+	JP	Z,TM60	FIN TABLE
+	PUSH	HL
+	PUSH	DE
+	LD	B,6
+TM30	LD	A,(DE)
+	CP	(HL)
+	JP	C,TM40	2EME > 1ER
+	JP	NZ,TM50	2EME < 1ER
+	INC	DE
+	INC	HL
+	DEC	B
+	JP	NZ,TM30
+TM40	POP	DE	DE POINTE SUR PLUS PETIT SYMB.
+	POP	HL
+	JP	TM20
+TM50	POP	DE
+	POP	HL	HL POINTE SUR PLUS PETIT SYMB.
+	JP	TM10
+TM60	POP	HL
+	PUSH	HL
+	LD	B,9
+TM70	LD	A,(DE)	METTRE EN PLACE LE PLUS PETIT SYMB.
+	LD	C,A
+	LD	A,(HL)
+	LD	(DE),A
+	LD	(HL),C
+	INC	HL
+	INC	DE
+	DEC	B
+	JP	NZ,TM70
+	POP	HL
+	LD	BC,9
+	ADD	HL,BC
+	JP	TM00	CONTINUER ORDON. T. SYMB.
+;
+;	REMISE A BLANC DU TAMPON IMPRIMANTE
+;
+RABLIN
+	PUSH	HL
+	LD	HL,FLGP	FIN DU TAMPON
+	LD	A,L
+	LD	HL,BOUT	DEBUT DU TAMPON
+	SUB	L	A = LONGUEUR
+RBL10	LD	(HL),' '
+	INC	HL
+	DEC	A
+	JP	NZ,RBL10
+	LD	(HL),FIN	METTRE FIN ENREG.
+	POP	HL
+	RET
+	EJECT
+;****************************************************************
+;								*
+;	LECTURE LIGNE SOURCE					*
+;		SORTIE	BINP CONTIENT LA LIGNE TERMINEE PAR 0	*
+;			LBSI : LG. LIGNE 			*
+;****************************************************************
+;
+ILEC
+	LD	HL,BINP
+	LD	B,LBSI	B = LG DU TAMPON
+	LD	D,TAB	D = CODE TABULATION
+	LD	E,';'	E = DEBUT COMMENTAIRE
+IL10	CALL	GCAR	LIRE UN CARACT.
+	CP	LF
+	JP	Z,IL10	FILTRER LF EN DEBUT LIGNE
+	CP	CT@Z
+	JP	NZ,IL25
+	LD	(HL),A	RANGER FIN DE FICHIER
+	RET		FIN DE FICHIER DETECTEE
+IL20	CALL	GCAR	LIRE CARACT. SUIVANT
+IL25	CP	''''
+	JP	NZ,IL30	PAS DEBUT OU FIN LITTERAL
+	INC	E
+	DEC	E
+	LD	E,0
+	JP	NZ,IL40	NE PAS TRAITER ';' DANS LITTERAL
+	LD	E,';'	REPRENDRE TRAITEMENT ';' EN FIN LITT.
+IL30	CP	D
+	JP	NZ,IL35	PAS TABUL. OU COMMENTAIRE
+	LD	A,' '	REMPLACER TABUL. PAR BLANC
+IL35	CP	E
+	JP	NZ,IL40	PAS ';' OU DANS EXPR. LITTERALE
+	LD	D,0	NE PAS TRAITER TABUL. DANS COMMENTAIRE
+IL40	INC	B
+	DEC	B
+	JP	NZ,IL50	OK - PAS FIN DE BUFFER
+	DEC	HL	NE PAS DEPASSER LA LIMITE
+	INC	B
+IL50	LD	(HL),A	RANGER LE CARACT.
+	INC	HL
+	DEC	B
+	CP	CR
+	JP	NZ,IL20	CONTINUER JUSQU'A FIN LIGNE
+	DEC	HL
+	LD	(HL),FIN	METTRE FIN ENREG.
+	RET
+	EJECT
+;****************************************************************
+;								*
+;	ENVOI CARACTERE FICHIER D'ENTREE			*
+;								*
+;		SORTIE	A = CARACT.				*
+;								*
+;		BC,DE,HL SAUVEGARDES				*
+;****************************************************************
+;
+GCAR	PUSH	HL
+	PUSH	BC
+	LD	A,(LNGS)	BUFFER VIDE => LNGS = 0
+	AND	A
+	LD	HL,(LENG)
+	JP	NZ,GC50	BUFFER NON VIDE
+GC10	LD	HL,DESE	LECT. BUFFER
+	CALL	LCFC
+	JP	Z,GC20	OK
+	CP	@EOF
+	JP	NZ,ABORT	ERR # FIN FICHIER
+	LD	A,(DESE+4)
+	RRA
+	LD	(DESE+4),A	REDIURE LA LONG.
+	AND	A
+	JP	NZ,GC10	ET REPRENDRE
+	LD	HL,MEOF	MESS. 'PAS DE FIN DE FICH.'
+	JP	ABORTM
+GC20	LD	HL,(DESE+5)	INCRT. ADR. DISQUE
+	LD	A,(DESE+4)
+	PUSH	AF	SAUV. LG. BUFF.
+	ADD	L
+	LD	L,A
+	LD	A,H
+	ADC	0	+ CARRY
+	LD	H,A
+	LD	(DESE+5),HL
+	LD	HL,(DESE+1)
+	LD	(XBUF),HL	REINIT PTC
+	LD	A,0FFH
+	LD	(LNGS),A	INDIQ. BUFFER NON VIDE
+	POP	HL	H = LG. BUFF. EN SECT.
+	LD	L,0
+GC50	DEC	HL
+	LD	(LENG),HL	MAJ LG RESTANTE
+	LD	A,H
+	OR	L
+	JP	NZ,GC60
+	LD	(LNGS),A	ZERO DS INDIC.
+GC60	LD	HL,(XBUF)
+	LD	A,(HL)	A = CARACT.
+	AND	07FH
+	INC	HL
+	LD	(XBUF),HL	MAJ POINT. COURANT
+	POP	BC
+	POP	HL
+	RET
+	EJECT
+	EJECT
+;*******************************************************
+;                                                      *
+;     PRODUCTION BINAIRE ET IMPRESSION LIGNE           *
+;                                                      *
+;          ENTREE    AUCUNE CONTRAINTE                 *
+;                                                      *
+;          REGISTRES  BC ET DE SAUVEGARDES             *
+;                                                      *
+;*******************************************************
+;
+;
+BIN	EQU	$
+	PUSH	BC
+	PUSH	DE
+	CALL	MPAD	RANGT. CPT. ORDINAL DS LIGNE
+	LD	A,(SOUT)
+	RRCA
+	JP	NC,BI10	BINAIRE NON DEMANDE
+	LD	A,(PHAS)
+	DEC	A
+	JP	Z,BI10	PHASE 1 -> PAS DE BINAIRE
+	CALL	BINF	RANGT. BINAIRE SUR FICHIER
+;
+;
+;     RANGT. DU BINAIRE DANS LA LIGNE ET CALCUL DU TYPE
+;
+BI10	LD	A,(LBIN)
+	LD	B,A	B <- LG. DU BINAIRE
+	LD	C,0
+	LD	DE,CBI0
+	LD	HL,BONP
+BI20	LD	A,(DE)
+	CALL	BNHX	TRANSC. DU BINAIRE
+	INC	DE	PASSAGE AU TYPE
+	LD	A,(DE)
+	OR	C
+	LD	C,A	M. A. J. TYPE GLOBAL
+	INC	DE	PASSAGE AU BINAIRE
+	DEC	B
+	JP	NZ,BI20
+;
+;     RANGT. DU TYPE DANS LA LIGNE
+;
+	LD	HL,TYPP
+	LD	A,C
+	AND	EXT
+	JP	Z,BI30
+	LD	(HL),'X'	IND. EXTRN
+	JP	BI50
+BI30	LD	A,C
+	AND	REL
+	LD	(HL),'A'
+	JP	Z,BI50
+	LD	(HL),'T'
+;
+;     IMPRESSION DE LA LIGNE
+;
+BI50	CALL	ELIN
+;
+;     MISE A JOUR DU COMPT. ORDINAL
+;
+	LD	A,(LBIN)
+	LD	E,A
+	LD	D,0
+	LD	HL,(CO@)
+	ADD	HL,DE
+	LD	(CO@),HL
+	POP	DE
+	POP	BC
+	RET
+	EJECT
+;*******************************************************
+;                                                      *
+;     MISE EN PLACE DU CPT. ORDINAL DS LA LIGNE        *
+;                                                      *
+;          ENTREE    AUCUNE CONTRAINTE                 *
+;                                                      *
+;          TOUS LES REGISTRES SAUVEGARDES              *
+;                                                      *
+;*******************************************************
+;
+;
+MPAD	EQU	$
+	PUSH	AF
+	PUSH	DE
+	PUSH	HL	SAUV. DES REGISTRES
+	LD	HL,(CO@)
+	EX	DE,HL
+	LD	HL,ADRP	ADR. DE RANGT. DS LA LIGNE
+	LD	A,D
+	CALL	BNHX	DECODADE POIDS FORTS
+	LD	A,(TCO@)
+	AND	A
+	JP	Z,MP10
+	LD	A,'+'
+	LD	(BOUT+4),A RANGT SIGNE DE TRANSLATION
+MP10	LD	A,E
+	CALL	BNHX	DECODAGE POIDS FAIBLE
+	POP	HL
+	POP	DE
+	POP	AF	RESTAUR. REGISTRES
+	RET
+;*******************************************************
+;

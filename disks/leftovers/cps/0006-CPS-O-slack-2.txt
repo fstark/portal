@@ -1,0 +1,56 @@
+END	E0FS	4096	;BUFFER DE 4 KSTINATIONES5OGRCE                                                                                                                                                                                                                  
+                                                                                                                                   DES SECTEURS
+;
+;
+;
+DF00
+	EX	DE,HL
+;
+;	ANALYSE SYNTAXIQUE DE LA 1ERE IDENT. DE FICHIER
+;	------------------------------------------------
+	LD	DE,DESC1
+	CALL	ANFC	;ANAL. ET RANGT DANS DESC1
+	JP	M,VISER 	;ERREUR SYNTAXE
+	JP	C,DF998	;ERREUR: NOM DE SUPPORT SEUL
+	CP	VIRG
+	JP	Z,DF010
+	LD	HL,MESCO	;SI FIN COMMD, CO IMPLICITE
+;
+;	ANALYSE SYNTAXIQUE DE LA 2EME IDENT. DE FICHIER
+;	-----------------------------------------------
+DF010	LD	DE,DESC2
+	CALL	ANFC	;ANAL. ET RANGT DANS DESC2
+	JP	M,VISER 	;ERREUR SYNTAXE
+	PUSH	AF	;SAUV. INDICATEURS
+	CP	RC
+	LD	A,@SFI	;ERREUR: COMMD NON FINIE
+	JP	NZ,VISER
+	LD	HL,DESC2
+	CALL	ANALYS	;ANALYSE NOM DE SORTIE (CO/LO)
+	POP	AF
+	JP	NZ,DF050	;INDIC. DU SUPPORT SEUL
+;
+;	COMPLETER LE NOM (EVENTUELLEMENT)
+;
+	LD	HL,DESC2+9
+	LD	DE,DESC1+9
+	LD	A,(HL)
+	CP	' '
+	JP	NZ,DF020
+	LD	A,(DE)
+	LD	(HL),A
+DF020	INC	HL
+	INC	DE
+	PUSH	HL
+	LD	C,2
+DF025	LD	A,(HL)
+	CP	' '
+	JP	NZ,DF030
+	INC	HL
+	DEC	C
+	JP	NZ,DF025
+	POP	HL
+	LD	C,2
+	CALL	MOVE
+	JP	DF035
+DF030	POP	HL

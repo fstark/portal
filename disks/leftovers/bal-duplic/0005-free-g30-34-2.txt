@@ -1,0 +1,11 @@
+ENDG 0                                                                                                                                                                                                                                                         
+                                                900 PRINT=2:TABV(1),TAB(15),"    ERREUR  NO : ",E1
+ASK=1,I=8000:CLEAR,"RETOUR A COPIE (CR) FIN (ESC)"=B0
+GOTO 5800
+*
+.
+7000 ASK=1,I=8000:CLEAR,"AUTRE UTILITAIRE  ???? (O,N) : "=B0
+IF B0="N" GOTO 8000
+IF B0<>"O" GOTO 7000
+PRINT=1:CLEAR
+PAUSE "MONTE#

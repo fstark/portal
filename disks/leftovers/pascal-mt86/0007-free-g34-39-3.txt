@@ -1,0 +1,53 @@
+
+
+	Pascal/MT+86 3.0  --  Information Notes
+	---------------------------------------
+
+	    This section consists of a number  of  useful  items  which
+	the Pascal/MT+86 development group thought appliciable to note:
+
+	1. When you run CALC using the software floating point it can
+	   appear to be quite slow when displaying formatted output.
+	   This is true because of the large magnitude of the exponent
+	   allowed by the 8087 real format.
+
+        2. When using CHAINING, the run-time routine @INI3 will zero
+	   all of the data in the program which has been CHAINed to.
+	   We suggest that you rewrite @INI3 to not zap your data if
+	   common global variables must remain initialized.  It is
+	   for this reason that we have included the source to @INI3
+	   on the distribution disks.  Note: it is not necessary to
+           zero the data area at all unless "local" files are being
+	   used.  A "local" file is one that the system must invent
+	   a name for.
+
+	3. To exit the debugger Control-C may be used.
+
+	4. The debugger can only display local and global variables.
+	   Attempts to display variables at intermediate levels gives
+	   indeterminate results.
+
+	5. If you forget how to use the compiler, linker, librarian
+	   or assembler simply type its name and it will give you a 
+	   message in the form: 'Usage: ...' which contains a summary
+	   of parameters.
+
+	6. Syntax errors are now included in the .PRN file and the
+	   .PRN file is closed if you abort Phase 0. (Yea!)
+
+	7. We highly suggest that you use SEEKREAD and SEEKWRITE
+	   instead of BLOCKREAD and BLOCKWRITE because it makes
+	   your program much more portable.
+
+	8. Note that OUTPORTW has changed to OUTPRTW in release 3.0
+
+	9. TRANCEND.R86 is for use only with FPREALS or 87REALS and
+	   is SEARCHABLE!.
+
+       10. MT2INT.CMD accepts a single file name on the command line
+           and converts the .R86 file into an Intel compatible .OBJ
+           file.
+
+       11. In the final release we were able to revise FULLHEAP.R86
+           to handle up to 1 Mb of heap  space.   In  doing  so  we 
+           discovered that having MEMAVAIL and  MAXAVAIL  retu

@@ -1,0 +1,3 @@
+Attention la machine dispose maintenant d'une nouvelle ressource : 'TM'
+et l'adresse de chargement des overlay a ete modifie .
+pour recuperer la place memoire ainsi prise recharger

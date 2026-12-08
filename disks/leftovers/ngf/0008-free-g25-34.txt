@@ -1,0 +1,5 @@
+(LECT./ECRT.)
+                     ;
+          0EDD     T DES2   EQU    $         ;DESCRIP. POUR 2EME FICHIER
+                     ;                       ---------------------------
+                     ;                       FONCT.:LECT./ECRT./FERM.

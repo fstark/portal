@@ -1,0 +1,1 @@
+PAR     I       J       K       L       I1      J1      K1      M       N       O       P       Q       ERR     A       B       C       D       E       F       A1      B1      C1      MODE    R       R1      R2      R3      R4      X       Y       Z

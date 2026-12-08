@@ -1,0 +1,28 @@
+# Prologue
+R2E's disk system. Return at PORTAL.. boots
+it; its banner goes to the printer.
+A command is a program on the disk:
+  -> NAME,param,param    Return
+An error shows .ER.nn #
+  .ER.40: no such file (a mistyped command)
+
+# The disk's files
+/              the catalog, scrolled by
+/,LIS=LO       the catalog on the printer
+/,GR,LIS=LO    each file's granules, printed
+/,ED-O         one file's granules
+
+A file is NAME-T: T is S (text) or O
+(program). The catalog's header:
+  NBFIC  nombre de fichiers (the catalog)
+  LG.GR  granule, in sectors (16: 4 KB)
+  OCCUP  granules on the disk / in use
+
+# Programs (the 1979 manual; not tried)
+ED,FILE        the text editor
+CP,DF,F1,F2    copy a file
+CP,RF,F1,F2    rename a file
+CP,SF,FILE     delete a file
+MM             MOMIC, the debug monitor
+
+More: docs/prologue.md in the portal repo.

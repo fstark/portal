@@ -1,0 +1,97 @@
+ENDG 00NT=2:TABV(1),"ERREUR SYSTEME NO",ERRERR," PISTE:",P,TABV(1)                                                                                                                                                                                             
+                                                                                                                                                                                                   NOM : " =E
+    ASK=1:CLEAR,     "ENTRER LA DATE (JJMMAA) : " =(N6),C1
+*
+250 PRINT=2:TABV(1),C,TABV(1),TAB(10),"MACHINE PORTAL Numero ",B1
+PRINT=2:TABV(2),"RESULTATS : MEM=",R1," FLO=",R2," IMP=",R3
+PRINT=2:TABV(2),TAB(10),"DATE: ",C1,"   PAR: ",E
+PRINT=2:TABV(1),C,TABV(5)
+ASK=1:CLEAR,"REEDITION DU RESULTAT (O/N) ?" =A
+IF A = "O" GOTO 250
+*
+900 STOP
+.    SOUS PROGR DE TESTS DES PERIFS
+*
+1000 PRINT=2:TABV(1),"TEST MEMOIRE EN COURS ..."
+     PRINT=1:TABV(1),"TEST MEMOIRE EN COURS ..."
+*
+for i=0 to 255 step 17 ;00,11,22...ff
+par=i
+CALL PAR,MEM  ; exec sprog ass
+IF PAR <>0 GOTO 1200
+NEXT I
+R1="OK"
+GOTO 1300
+*
+1200 PRINT=2:TABV(1),"### ERREUR CONTROLE MEMOIRE.CONTENU :",PAR
+R1="HS"
+*
+1300 PRINT=2: TAB(30)  ,      "TEST TERMINE"
+RETURN
+*
+*
+*
+2000 PRINT=1:TABV(1),"TEST FLOPPY EN COURS ..."
+     PRINT=2:TABV(1),"TEST FLOPPY EN COURS ..."
+ASSIGN=1,"FL0"	;OUVERT EN LECT
+P=0 ; NUM PISTE
+FOR I=0 TO 544 STEP 16
+2050 IO=1, /40, I :2500,ERR, R(1,1) ;LECTURE PAR PISTE
+PRINT=1:TABV(1),"*** PISTES LUES :",P
+P=P+1
+NEXT I
+R2="OK"
+R2="OK"
+GOTO 2100
+*
+2100 ASSIGN=2,"FL0",WR
+FOR N=0 TO 6
+PRINT=1:TABV(1),"*** TEST LECT/ECR. PHASE",N," SUR 6"
+J=N*80 ; SECT DE DEPART
+K=J+64 ; 1ER SECT 5PISTES APRES
+*
+M=1 ; INDICE BUFFER
+FOR I=J TO K STEP 16
+P=I/16
+IO=1,/40,I :2500,ERR, R(1,M),4096 ; UNE PISTE
+M=M+1
+NEXT I
+*
+M=1
+FOR I=J TO K STEP 16 ; REECRITURES
+IO=2,/80,I :2600,ERR, R(1,M),4096 ; ECRITURE PAR PISTE
+M=M+1
+NEXT I
+*
+NEXT N ;  BOUCLE 7 FOIS 5 =35
+*
+FOR I=0 TO 559 ; RELECTURE PAR SECTEUR
+IO=1,/40,I :2400,ERR, R(1,1),256 ; UN SEUL SECT
+NEXT I
+*
+GOTO 2900 ; FINI
+*
+2400 PRINT=2:TABV(1),"### ERR RELECTURE No:",ERR," SECTEUR:",I
+GOTO 2530
+*
+2500 PRINT=2:TABV(1),"### ERR LECTURE No:",ERR," PISTE:",P
+ASK=1:CLEAR,"-CONTINUER ? (O/N) :",=X
+IF X="O" GOTO 2550
+2530 R2="HS"
+GOTO 2900
+*
+2550 I=I+16
+P=P+1
+GOTO 2050
+*
+2600 PRINT=2:TABV(1),"### ERR ECRITURE No:",ERR," PISTE:",P
+R2="HS"
+GOTO 2900
+*
+*
+2900 I=I       ; NOOP
+PRINT=2:TAB(30),"TEST TERMINE"
+*
+RETURN
+*
+*

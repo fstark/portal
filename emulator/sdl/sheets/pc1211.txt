@@ -1,0 +1,38 @@
+# The PC-1211 on the Portal
+Return at PORTAL.. boots it: > and RUN DEG.
+
+# Keys (the Portal's, and here)
+LINE FEED  Tab        MODE: DEF RUN PRO RESERVE
+CR         Return     ENTER
+ESC        Esc        CL
+RESET      Ctrl+Y     ON (BREAK)
+<-         Left       left
+SHIFT ->   Right      right
+ANN<-      Up         up
+]-ANN      Down       down
+INS        Insert     INS
+SUP, DEL   Delete     DEL
+&          &          SHFT
+@          @          E, the exponent
+SHIFT INS  [          pi
+SHIFT SUP  \          square root
+CTRL H     Ctrl+H     the keys, on the display
+CTRL L     Ctrl+L     the files on the disk
+
+# Try it
+1+2 Return                 3.
+Tab: PRO mode
+10 A=6*7:PRINT A Return
+Tab Tab Tab: RUN mode
+RUN Return                 42.
+
+# The cassette is the disk
+CLOAD "TUNNELS" Return     a game (Ctrl+L: all)
+RUN Return                 TUNNEL #?
+CLOAD "CANNON", RUN        Cannon Shot
+CSAVE "NAME"               the program saved
+NEW, then CSAVE "NAME"     the file deleted
+PRINT #"D", INPUT #"D"     the memories
+
+The display has no pi, square root or yen:
+they show as [ ] and \.

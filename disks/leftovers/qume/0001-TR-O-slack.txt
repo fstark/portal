@@ -1,0 +1,19 @@
+
+MACZ80-V2.6  QU/30-S   PAGE 2  QUME 80-30 / PROLOGUE  --  V 1.6  DU 04/02/82 -
+
+                     ;**********************************************************
+                     ;                                                         *
+                     ;       OCTETS D'ENTREE - SORTIE   ( 80-30 )              *
+                     ;                                                         *
+                     ;**********************************************************
+                     ;
+                            COND   M8055
+                     EB20   EQU    0FF20H    ; ADR. E/S MEMOIRE
+                            CELSE
+          EB20     A EB20   EQU    0EB20H    ;ADRESSE E/S  MEMOIRE
+                            ENDC
+                     ;
+                     ;       EB20 + 0   :
+                     ;       ---------
+                     ;
+                     ;       BITS  0...7

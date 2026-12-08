@@ -67,7 +67,7 @@ Start:
 At end of interrupt, PORT(60H) <= 66H
 
 
-# [Boot ROM](../roms/portal.asm) commands:
+# [Boot ROM](https://github.com/fstark/portal/blob/4323eae42bdb4f60a056e7889b532a225de2a515/roms/portal.asm) commands:
 
 | Key | Command      |
 |-----|--------------|

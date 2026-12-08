@@ -1,0 +1,64 @@
+
+                                                                                                                              CL
+	JP	FZ,CI?	;NON --> CI?
+	IN	A,(CARACT)
+	RET
+;
+; TEST DE PRESENCE CARACTERE
+;
+; Z=1 : CARACTERE PRESENT , Z=0 SINON
+;
+; TOUS REGISTRES PRESERVES SAUF A
+;
+TPCI?	IN	A,(CARPRS)
+	AND	PRETCL
+	RET
+;
+;
+*EJECT
+;
+;
+;*************************************************************
+;
+; CONTRLEUR ECRAN BRANCHE SUR LIGNE ASSYNCHRONE
+;
+;*************************************************************
+;
+;
+; DEFINITION DES CARACTERISTIQUES ECRAN
+;
+	ORG	CAREC
+;
+NLIG	DEFB	25	;NOMBRE DE LIGNES
+NCAR	DEFB	80	;NOMBRE DE CARACTERES
+;
+; DEFINITION DES CODES FONCTIONS
+;
+	ORG	TCAR
+;
+	DEFB	1BH	;ESCAPE
+	DEFB	15H	;SA
+	DEFB	08H	;BS
+	DEFB	1AH	;HAUT
+	DEFB	0AH	;BAS
+	DEFB	18H	;CLEAR
+	DEFB	19H	;RESET (HOME)
+	DEFB	09H	;TABU
+	DEFB	03H	;ANNULATION
+;
+;
+; ASSURE L'EMISSION D'UN CARACTERE SUR LA VISU
+;
+; CARACTERE ETANT DANS LE REGISTRE C
+;
+; TOUS REGISTRES PRESERVES SAUF A
+;
+CO?	IN	A,(CARPRS)
+	AND	PRETVI
+	JP	NZ,CO?
+	LD	A,C
+	OUT	(CARACT),A
+	RET
+;
+;
+	END	0

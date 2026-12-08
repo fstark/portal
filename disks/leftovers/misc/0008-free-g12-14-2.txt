@@ -1,0 +1,1 @@
+T     INV     IO      KEY     LDGO    LEFT    LEN     LET     LIN     LINK    LOAD    LOG     MASK    MOD     MODIF   NEXT    OF      ON      OP      OPEN    OUT     PAGE    PAUSE   PEEK    POKE    POSIT   PRINT   PROCESS READ    RENAME  RESTORE RESUM

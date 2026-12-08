@@ -1,8 +1,8 @@
 # R2E/CCMC Portal
 
-**Try an emulated Portal in your browser: https://fstark.github.io/pc1211/portal/**
-(boot ROM, Prologue and a PC-1211 written for it; the emulator lives in the
-[pc1211](https://github.com/fstark/pc1211) repo for now)
+**Try an emulated Portal in your browser: https://fstark.github.io/portal/**
+(boot ROM, Prologue, and a [PC-1211](https://github.com/fstark/pc1211-portal)
+written for it; the emulator is in [emulator](emulator))
 
 The Portal is a computer co-designed by CCMC and R2E, released in 1980 to the French market.
 
@@ -14,16 +14,22 @@ Also, I intend to write code for the portal (like a debug ROM) and interoperate 
 
 ## Structure
 
-* [debug](debug): Custom debug ROM
-* [disks](disks): Floppy disk dumps
+* [debug](debug): Custom debug ROM, and probe.asm, a probe of the machine
+* [disks](disks): The 25 floppies of the box Jeff found, the only Portal
+  disks online: dumps, images, their files, a page per disk, what the
+  software is ([software](disks/software.md)), and reading and writing
+  real disks
 * [docs](docs): Some marketing documents, datasheets and reverse-engineering.
   * [filesystem](docs/filesystem.md): Anatomy of the floppy disks & Prologue filesystem
   * [findings](docs/findings.md): Software reverse-engineering and some history
   * [hardware](docs/hardware.md): Hardware specs, details and datasheets
   * [machines](docs/machines.md): List of known machines and their revisions
+  * [ports](docs/ports.md): The I/O ports, as the emulator implements them
+* [emulator](emulator): The Portal emulator, headless, its 8085
+  ([i8085](emulator/i8085)), and its SDL front end, native and web
+  ([README](emulator/README.md))
 * [images](images): Pictures
 * [roms](roms): ROM dumps and disassembly
-* [software](software): Extracted software
 
 ## Pictures
 

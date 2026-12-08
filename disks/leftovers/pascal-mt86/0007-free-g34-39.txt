@@ -1,0 +1,78 @@
+
+             Pascal/MT+86 Release 3.0 Installation Guide
+             -------------------------------------------
+
+             The   Pascal/MT+86  Release  3.0  system  consists  of   the 
+        following disk files:
+
+Pascal/MT+86 Release 3.0 ---- March 29, 1982
+
+Distribution Disk Contents:
+
+
+Disk # 1 - Compiler and Disassembler
+ Recs  Bytes  Ext Acc
+  192    24k    2 R/W B:DIS86.CMD	Disassembler
+  163    21k    2 R/W B:MT+86.000	Root for phase 1 and phase 2
+  299    38k    3 R/W B:MT+86.001	Symbol table init and Phase 1
+  110    14k    1 R/W B:MT+86.002	Phase 2 initialization
+  341    43k    3 R/W B:MT+86.003	Phase 2
+   21     3k    1 R/W B:MT+86.004	Phase 2 termination
+   22     3k    1 R/W B:MT+86.005	.SYP file writer
+  297    38k    3 R/W B:MT+86.CMD	Syntax Scanner
+   38     5k    1 R/W B:MTERRS.TXT	Text error messages
+Bytes Remaining On B: 52k
+
+
+
+Disk # 2 - Linker, Librarian, Libraries, Utilities and Test Program
+ Recs  Bytes  Ext Acc
+   19     3k    1 R/W B:CALC.SRC	Demo program
+   87    11k    1 R/W B:DEBUGGER.R86	Symbolic Debugger
+   76    10k    1 R/W B:FPREALS.R86	Software floating point library
+  152    19k    2 R/W B:LIBMT.CMD	Librarian
+   51     7k    1 R/W B:LINKMT.001	Linker parser
+  129    17k    2 R/W B:LINKMT.002	Linker loader
+   70     9k    1 R/W B:LINKMT.CMD	Linker root program
+  112    14k    1 R/W B:NM.CMD		Utility program
+  207    26k    2 R/W B:PASLIB.R86	Main run-time library
+  117    15k    1 R/W B:STRIP.CMD	Utility program
+  114    15k    1 R/W B:SZ.CMD		Utility program
+   40     5k    1 R/W B:TRANCEND.R86	ARCTAN, SIN, COS, LN, EXP library
+Bytes Remaining On B: 90k
+
+
+Disk # 3 - Assembler, Assembler Manual and Non-Floating Point Test Program
+ Recs  Bytes  Ext Acc
+   47     6k    1 R/W B:ASMERS.TXT	Text error messages
+  165    21k    2 R/W B:ASMT86.001	Lexical analyzer and sym tab part 1
+  257    33k    3 R/W B:ASMT86.002	Sym tab part 2
+  293    37k    3 R/W B:ASMT86.003	Code generator
+   46     6k    1 R/W B:ASMT86.004	Lister
+  109    14k    1 R/W B:ASMT86.CMD	Root program
+  273    35k    3 R/W B:ASMTMAN.DOC	Assembler manual
+    2     1k    1 R/W B:ECHO.SRC	Demo prog
+   62     8k    1 R/W B:ECHOCODE.CMD	Compiled version of ECHO.SRC
+Bytes Remaining On B: 80k
+
+
+Disk # 4 - Utilities, Libraries, Appliciable Run-time Sources
+ Recs  Bytes  Ext Acc
+   58     8k    1 R/W B:87REALS.R86	8087 run-time library
+   45     6k    1 R/W B:BCDREALS.R86	Business arith. run-time library
+   98    13k    1 R/W B:CONCAT.CMD	Utility program
+    7     1k    1 R/W B:CPMGET.SRC	Run-time library module in source
+   20     3k    1 R/W B:CPMINI.SRC	Run-time library module in source
+    6     1k    1 R/W B:DBUGHELP.TXT	Used by DEBUGGER ?? command
+    9     2k    1 R/W B:FIBDEF.LIB	File info block definition
+   23     3k    1 R/W B:FULLHEAP.R86	Full heap management
+   16     2k    1 R/W B:HLT.I86		Run-time library module in source
+   12     2k    1 R/W B:INI3.I86	Run-time library module in source
+   89    12k    1 R/W B:IOMOD.SRC	Run-time library module in source
+    2     1k    1 R/W B:MOD1.SRC	Demo overlay
+    2     1k    1 R/W B:MOD2.SRC	Demo overlay
+  163    21k    2 R/W B:MT2INT.CMD	Converter program
+  155    20k    2 R/W B:OVLMGR3.I86	Overlay manager source
+    7     1k    1 R/W B:PROG.SRC	Demo root program
+   27     4k    1 R/W B:RANDOMIO.R86	Random access file support library
+Bytes Remaining On B: 161k

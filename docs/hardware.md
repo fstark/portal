@@ -84,7 +84,7 @@ We had issues with a line not working, which were fixed by carefully cleaning th
 
 The display module is made by R2E (P/N 07040), and comprised of 8 Litronix/Siemens DL1416T displays ([datasheet](datasheets/DL1416T.pdf)).
 
-As stated in the findings, they're directly mapped on I/O ports.
+As stated in the findings, they're directly mapped on I/O ports ([ports](ports.md) lists them all).
 
 ## Floppy
 

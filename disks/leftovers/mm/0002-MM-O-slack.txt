@@ -1,0 +1,165 @@
+LD	(TYPE),A
+	RET
+;
+;
+;
+;
+;
+;----------------------------------------------------------------
+;			PERI
+;			****
+;   SELECTION  DU  PERIPHERIQUE  CHOISI
+;----------------------------------------------------------------
+;
+PERI	LD	A,(CLES)
+	LD	(TYPE),A
+	RET
+;
+;
+;
+;
+;
+;----------------------------------------------------------------
+;				SAUT
+;				****
+; COMMANDE  D' UN  SAUT  DE  PAGE  SUR  L' IMPRIMANTE
+;----------------------------------------------------------------
+;
+SAUT	LD	A,(TYPE)
+	RRCA
+	RET	NC	;CY = 0 ===> VISU SELECTIONNE
+	LD	C,KLF
+	CALL	LO
+	LD	C,FORM
+;   SORTIE  DU  CARACTERE
+;
+;
+;
+;
+;----------------------------------------------------------------
+;			SORTP
+;			*****
+; SORTIE D'UN CARACTERE (TYPE = 0 ===> SUR VISU ,1 SUR IMPRIMANTE
+; ENTREE :
+; --------      C = LE CARACTERE A SORTIR
+;----------------------------------------------------------------
+;
+SORTP	LD	A,(TYPE)
+	RRCA
+	JP	NC,CO
+	JP	LO
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;----------------------------------------------------------------
+;			EDAD
+;		        ****
+; EDITION D'UNE ADRESSE HEXADECIMALE ABSOLUE OU RELATIVE
+; ENTREE :
+; --------
+;	   HL = ADR.PHYSIQUE
+;	   A = MODE (0 = ABS , 1 = REL)
+; REISTRES B,DE,HL PRESERVES
+;----------------------------------------------------------------
+;
+EDAD	PUSH	HL
+	PUSH	DE
+	AND	1
+	LD	C,' '
+	JP	Z,EA10	;ADR.ABSOLUE
+	EX	DE,HL
+	LD	HL,(BASE)
+	LD	A,E	;HL <--- HL - BASE
+	SUB	L
+	LD	L,A
+	LD	A,D
+	SBC	A,H
+	LD	H,A
+	EX	DE,HL
+	JP	C,EA10	;CONSERVER ADR.ABS. SI ADPHYS. < BASE
+	EX	DE,HL
+	LD	C,'+'
+EA10	CALL	SORTP
+	CALL	DEXA	;EDITER L'ADRESSE
+	POP	DE
+	POP	HL
+	RET
+;
+;
+;
+;
+;
+;----------------------------------------------------------------
+;			DEXA
+;			****
+; EDITION D'UNE VALEUR HEXADECIMALE 16 BITS
+; ENTREE :
+; --------
+;		HL = VALEUR A EDITER
+;----------------------------------------------------------------
+;
+DEXA	LD	C,H
+	CALL	SEXA	;EDITION POIDS FORTS
+	LD	C,L
+;	EDITION POIDS FAIBLES
+;
+;
+;
+;
+;----------------------------------------------------------------
+;			SEXA
+;			****
+; EDITION D'UNE VALEUR HEXADECIMALE 8 BITS
+; ENTREE :
+; --------
+;		C = VALEUR A EDITER
+;----------------------------------------------------------------
+;
+SEXA	PUSH	BC
+	LD	B,C
+	LD	A,C
+	RRCA
+	RRCA
+	RRCA
+	RRCA
+	LD	C,A
+	CALL	CEXA	;EDITION QUARTET POIDS FORTS
+	LD	C,B
+	CALL	CEXA	;EDTION QUARTET POIDS FAIBLES
+	POP	BC
+	RET
+;
+;
+;
+;
+;
+;----------------------------------------------------------------
+;			CEXA
+;			****
+; EDITION HEXADECIMALE D'UN QUARTET
+; ENTREE :
+; --------
+;		C = VALEUR ( 4 BITS POIDS FAIBLES )
+;----------------------------------------------------------------
+;
+CEXA	LD	A,C
+	AND	0FH
+	OR	30H
+	CP	3AH
+	JP	C,CX10
+	ADD	A,7
+CX10	LD	C,A
+	JP	SORTP
+;
+;
+;
+;
+;
+;
+;----------

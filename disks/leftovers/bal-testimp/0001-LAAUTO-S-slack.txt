@@ -1,0 +1,36 @@
+
+                                                                                                                                                                                                                                            **
+*
+PROGRAM "TESTIMP"
+FIELD=M
+DCL L$=80
+DCL A$=1
+*
+FIELD=M,A
+DCL I#
+*
+*
+SEGMENT 0
+*
+10 PRINT=1:CLEAR,"TEST IMPRIMANTE EXTERNE"
+20 PRINT=2:CLEAR,"TEST IMPRIMANTE EXTERNE EPSON"
+30 PRINT=2:TABV(1),"80 CAR PAR LIGNE, LETRES DE A a J, CHIFFRES DE 1 a 0",TABV(1)
+*
+FOR I=65 TO 75
+L=GENER(80,A)
+PRINT=2: L
+NEXT I
+*
+FOR I=48 TO 58
+L=GENER(80,A)
+PRINT=2:L
+NEXT I
+*
+*
+100 ASK=1:CLEAR,"RECOMMENCER ? O/N "=A
+IF A = "O" GOTO 10
+STOP
+*
+END
+*
+ESEG 0

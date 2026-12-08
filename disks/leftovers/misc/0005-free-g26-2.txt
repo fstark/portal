@@ -1,0 +1,1 @@
+E    DELETE  DFILE   DOWN    ESEG    EXTEND  FILLER  FIX     FM      FMT     FOR     FP      GENER   GOSUB   GOTO    HOME    IF      INCLUD  INCLUDE INDEX   INP     INSERT  INSTR   INT     INV     IO      KEY     LDGO    LEFT    LEN     LET     LINK

@@ -1,0 +1,56 @@
+LD	(CTEMP+1),HL
+	LD	HL,CTEMP
+	LD	(HL),MSPEC
+	LD	C,3
+	CALL	CODE	; EMISSION COMMANDE SPECIFY
+	
+	XOR	A
+	JP	RET1	;VERS RETOUR OK
+*EJECT
+	ENDC
+;------------------------------------------------------
+;
+;	FONCTION DEMANDE DE CARACTERISTIQUES :
+;	--------------------------------------
+;
+;	SORTIE : DE = NBRE DE PISTES
+;   		 C = NBRE DE SECTEURS DE 256 / PISTE
+;
+;-----------------------------------------------------
+ 
+DCAT	CALL	CART	;S-P OBTENTION CARACTERISTIQUES
+ 
+	LD	HL,(SSTK)	; RECUPERER POINTEUR STAK
+	LD	SP,HL
+	LD	E,B	; (B) = NB PISTES
+	LD	B,NSEM
+	CALL	FMEX	; REENTRANCE DEBLOQUEE
+ 
+	LD	D,C	; SAVE NB SECT/ PISTE
+	POP	HL
+	POP	BC
+	POP	BC
+	LD	C,D
+	XOR	A
+	LD	D,A	; D,E = NB PISTES
+	RET		;AVEC Z=1 ET A=0
+ 
+;************************************************
+;					        *
+;	S/P  OBTENTION CARACTERISTIQUES FLOPPY	*
+;						*
+;	ENTREE :  HL = ADR. SECTEUR DE 128	*
+;	SORTIE : (B) = NB PISTES		*
+;		 (C) = NB SECT. 256 /  PISTE	*
+;						*
+;************************************************
+ 
+CART	PUSH	HL
+	LD	HL,TYPE+2	; CYLINDRE MAXIMUM
+	LD	A,(CFONC)
+	RLCA		;OBTENTION INFORMATION DOUBLE FACE
+	LD	A,(HL)	;A= NBRE DE CYLINDRES
+	JR	NC,CART1	;CY=0 SIMPLE FACE
+ 
+CART0	RLCA		;DOUBLE FACE ( NB PISTES * 2 )
+CART1	LD	B,A	;B=NBRE DE PIS

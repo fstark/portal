@@ -1,0 +1,9 @@
+ TOUCHES FONCTIONS
+                     ;
+          0088     A BS     EQU    TCAR+2    ;SAUT ARRIERE
+          008C     A HOME   EQU    TCAR+6    ;RESET
+                     ;
+                     ;
+                     ;       LIENS AVEC PROLOGUE
+                     ;       -------------------
+          0173     A ABQT   EQU    173H
