@@ -47,7 +47,7 @@ jobs:
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
           "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
           "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
-          sudo apt-get install -y ninja-build
+          sudo apt-get update -q && sudo apt-get install -y ninja-build
       - name: Build
         working-directory: emulator/sdl
         run: |
