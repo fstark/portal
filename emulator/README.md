@@ -5,7 +5,7 @@ to run its boot ROM, Prologue from the original disks, and programs
 booted from a disk (../disks/mkboot.py), such as pc1211-portal's PC-1211.
 What is known of the hardware is in ../docs (hardware.md, ports.md,
 findings.md, filesystem.md; Prologue's basics in prologue.md), the
-ROM's disassembly in ../micral-p2/portal/disasm.
+ROM's disassembly in ../roms (portal.asm, README.md).
 
 Sources are marked: **known** (the ROM's code, the chips' datasheets,
 the docs), **seen** (what Prologue does with it), **guess** (not

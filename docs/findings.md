@@ -67,16 +67,18 @@ Start:
 At end of interrupt, PORT(60H) <= 66H
 
 
-# [Boot ROM](https://github.com/fstark/portal/blob/4323eae42bdb4f60a056e7889b532a225de2a515/roms/portal.asm) commands:
+# [Boot ROM](../roms/portal.asm) commands:
 
 | Key | Command      |
 |-----|--------------|
-| &   | (not known)  |
-| \n  | (not known)  | 
-| *   | (not known)  |
-| :   | (not known)  |
-| G   | (not known)  |
-| B   | (not known)  |
+| &   | `&`address: the relocation base for the MOS records |
+| \n  | boots drive 0 from sector 128 |
+| *   | echoes the keys on the display, until a reset |
+| :   | separates `B`'s drive and sector |
+| G   | `G`address: jumps there |
+| B   | `B`drive`:`sector: boots drive 0-3 from that sector |
+
+Numbers in hexadecimal; [roms/README.md](../roms/README.md#commands) has the details.
 
 Cmd \n:
 

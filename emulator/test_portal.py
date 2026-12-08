@@ -46,8 +46,17 @@ def booted(img, ms=3000, data=None):
     return p
 
 
-@unittest.skipUnless(HAVE_ROM, 'no Portal ROM (PORTAL_ROM, ../portal)')
+@unittest.skipUnless(HAVE_ROM, 'no Portal ROM (roms/portal.bin, PORTAL_ROM)')
 class BootRom(unittest.TestCase):
+    def test_source(self):
+        # roms/portal.asm, the annotated disassembly, is the ROM
+        img = assemble(os.path.join(HERE, '..', 'roms', 'portal.asm'), [])
+        rom = bytearray(2048)
+        for addr, data in img.blocks:
+            rom[addr:addr + len(data)] = data
+        with open(ROM, 'rb') as f:
+            self.assertEqual(bytes(rom), f.read())
+
     def test_prompt(self):
         p = Portal()
         p.run_ms(50)
@@ -74,7 +83,7 @@ class BootRom(unittest.TestCase):
         self.assertTrue(p.cpu.pc >= 0xF800, '%04X' % p.cpu.pc)
 
 
-@unittest.skipUnless(HAVE_ROM, 'no Portal ROM (PORTAL_ROM, ../portal)')
+@unittest.skipUnless(HAVE_ROM, 'no Portal ROM (roms/portal.bin, PORTAL_ROM)')
 class Devices(unittest.TestCase):
     def test_loader_and_display(self):
         img = program('''
@@ -221,7 +230,7 @@ WRITE:  db      45h, 0, 3, 0, 5, 1, 16, 32, 0FFh
         self.assertEqual(p.disk(0)[at:at + 256], bytes(range(256)))
 
 
-@unittest.skipUnless(HAVE_ROM, 'no Portal ROM (PORTAL_ROM, ../portal)')
+@unittest.skipUnless(HAVE_ROM, 'no Portal ROM (roms/portal.bin, PORTAL_ROM)')
 class Prologue(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
