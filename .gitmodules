@@ -1,0 +1,3 @@
+[submodule "ext/retro-re"]
+	path = ext/retro-re
+	url = https://github.com/fstark/retro-re.git

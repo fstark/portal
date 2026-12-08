@@ -24,7 +24,8 @@ known; picked so that the software works, to check on the real machine).
 | portal.py | the Python wrapper (`Portal`); builds libportal with the Makefile |
 | test_portal.py | the tests |
 | sdl/ | the front end: the display drawn, the keyboard typed (section 6) |
-| i8085/ | the 8085 (i8085.c), its Python binding, asl's wrapper, a disassembler |
+| i8085/ | the 8085 (i8085.c), its Python binding (cpu.py) |
+| ../ext/retro-re/ | asl, its Python wrapper (py/asm.py), the round trip, a disassembler: retro-re, a submodule |
 | ../disks/mkboot.py | a disk the boot ROM starts, from any program |
 | ../disks/ | the images of the original disks, made by hxcfe (README.md) |
 

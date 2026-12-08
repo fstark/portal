@@ -9,6 +9,5 @@ __pycache__/
 *.dylib
 *.so
 build/
-emulator/i8085/asl/
 # Greaseweazle (disks/README.md)
 venv/

@@ -15,9 +15,10 @@ import unittest
 from portal import ROM, Portal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, 'i8085'))
+sys.path.insert(0, os.path.join(HERE, '..', 'ext', 'retro-re', 'py'))
 sys.path.insert(0, os.path.join(HERE, '..', 'disks'))
 from asm import assemble                    # noqa: E402
+from roundtrip import differences           # noqa: E402
 import mkboot                               # noqa: E402
 
 HAVE_ROM = os.path.exists(ROM)
@@ -50,12 +51,8 @@ def booted(img, ms=3000, data=None):
 class BootRom(unittest.TestCase):
     def test_source(self):
         # roms/portal.asm, the annotated disassembly, is the ROM
-        img = assemble(os.path.join(HERE, '..', 'roms', 'portal.asm'), [])
-        rom = bytearray(2048)
-        for addr, data in img.blocks:
-            rom[addr:addr + len(data)] = data
-        with open(ROM, 'rb') as f:
-            self.assertEqual(bytes(rom), f.read())
+        self.assertEqual(differences(
+            os.path.join(HERE, '..', 'roms', 'portal.asm'), ROM), [])
 
     def test_prompt(self):
         p = Portal()

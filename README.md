@@ -28,6 +28,9 @@ Also, I intend to write code for the portal (like a debug ROM) and interoperate 
 * [emulator](emulator): The Portal emulator, headless, its 8085
   ([i8085](emulator/i8085)), and its SDL front end, native and web
   ([README](emulator/README.md))
+* [ext/retro-re](https://github.com/fstark/retro-re): the assembler (asl)
+  and the reverse-engineering tools, shared with other projects (a git
+  submodule: clone with `--recursive`)
 * [images](images): Pictures
 * [roms](roms): ROM dumps and disassembly
 

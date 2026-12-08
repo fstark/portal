@@ -1,10 +1,13 @@
 """asl to CPU round trip. Run: python3 emulator/i8085/test_asm.py"""
 import os
+import sys
 import tempfile
 import unittest
 
-from asm import assemble
-from cpu import CPU
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'ext', 'retro-re', 'py'))
+from asm import assemble                    # noqa: E402
+from cpu import CPU                         # noqa: E402
 
 SRC = """
         cpu     8085undoc
