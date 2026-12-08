@@ -1,3 +1,14 @@
 .DS_Store
 .gitconfig
+# disk images: only the archive's and the emulator's built-in ones
 *.img
+!disks/images/*.img
+!emulator/sdl/disks/*.img
+# builds
+__pycache__/
+*.dylib
+*.so
+build/
+emulator/i8085/asl/
+# Greaseweazle (disks/README.md)
+venv/
