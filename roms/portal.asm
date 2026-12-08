@@ -2,17 +2,18 @@
 ; Assembled with asl (cpu 8085), it gives portal.bin byte for byte: make
 ; check verifies it. What the ROM does: README.md.
 ;
-; 2048 bytes. The bootstrap (0000H-0016H) copies the monitor (ROM
-; 0017H-0432H, 1052 bytes) to RAM at F800H and jumps there; the rest of
-; the ROM is zeros. The monitor is assembled for F800H (phase) and
+; 2048 bytes. The bootstrap (0000H-0016H) copies 1052 bytes (ROM
+; 0017H-0432H: the monitor, 0017H-0431H, and one zero) to RAM at F800H
+; and jumps there; the rest of the ROM is zeros. The monitor is assembled for F800H (phase) and
 ; placed at 0017H.
 ;
 ; From micral-p2's portal/disasm (May 2026: z80dasm, Z80 syntax),
-; translated to 8085 mnemonics and checked against the emulator
-; (../emulator, ../docs/ports.md).
+; translated to 8085 mnemonics. Every comment checked against the code
+; (2026-12-08); hardware facts from ../docs/ports.md and the emulator
+; (../emulator), which boots the disks with this ROM.
 ;
 ; Execution flow:
-;   F800H  init         hardware init (SIM, PIC, FDC specify)
+;   F800H  init         hardware init (SIM, stack, IR6 vector, PIC)
 ;   F824H  main_loop    command loop: B (boot), G (go), & (set base),
 ;                       * (terminal), CR (default boot)
 ;   F879H  boot_floppy  spin up drive, read MOS records, execute
@@ -44,7 +45,7 @@
 	org 00000h
 
 MAIN_CODE_SRC:  equ	00017h          ; ROM offset of main monitor code
-MAIN_CODE_LEN:  equ	1052            ; Bytes to copy (main code size)
+MAIN_CODE_LEN:  equ	1052            ; Bytes to copy (the monitor's 1051 and one zero)
 MAIN_CODE_DST:  equ	0f800h          ; RAM destination / entry point
 
 ; ============================================================
@@ -76,7 +77,7 @@ fdc_cur_trk_0:      equ	0fc1bh          ; Current track, drive 0
 fdc_cur_trk_1:      equ	0fc1ch          ; Current track, drive 1
 fdc_cur_trk_2:      equ	0fc1dh          ; Current track, drive 2
 fdc_cur_trk_3:      equ	0fc1eh          ; Current track, drive 3
-fdc_cmd_buf:        equ	0fc1fh          ; FDC command buffer start (max 9 bytes)
+fdc_cmd_buf:        equ	0fc1fh          ; FDC short command buffer (Specify/Seek/Recal/SenseInt, ≤3 bytes)
 fdc_seek_drv:       equ	0fc20h          ; Seek cmd: drive+head byte
 fdc_seek_cyl:       equ	0fc21h          ; Seek cmd: cylinder byte
 fdc_cmd_byte:       equ	0fc22h          ; FDC command byte (46h = MFM Read Data)
@@ -88,11 +89,11 @@ fdc_cmd_n:          equ	0fc27h          ; FDC N (bytes/sector code: 01=256)
 fdc_cmd_eot:        equ	0fc28h          ; FDC EOT (end of track sector)
 fdc_cmd_gpl:        equ	0fc29h          ; FDC GPL (gap 3 length)
 fdc_cmd_dtl:        equ	0fc2ah          ; FDC DTL (data length, 0 when N≠0)
-fdc_result_buf:     equ	0fc2ah          ; FDC result phase buffer (overlaps DTL)
+fdc_result_buf:     equ	0fc2ah          ; FDC result buffer - 1 (= DTL; results stored from FC2Bh)
 fdc_result_st0:     equ	0fc2bh          ; FDC ST0 result byte
 fdc_result_st1:     equ	0fc2ch          ; FDC ST1 result byte
 irq_status:         equ	0fc33h          ; Interrupt completion flag (0=waiting, nonzero=done)
-boot_flag:          equ	0fc34h          ; Boot mode flag (0=idle, 1=booting)
+boot_flag:          equ	0fc34h          ; 1 during spin-up wait (IRQ handler only acks), else 0
 disk_lba:           equ	0fc35h          ; Current LBA for sequential reads (word)
 disk_geom:          equ	0fc37h          ; Disk geometry (word: low=SPT, high=total_tracks)
 buf_rd_ptr:         equ	0fc39h          ; Current read pointer into sector buffer (word)
@@ -105,7 +106,7 @@ disp_buf:           equ	0fd5fh          ; Display buffer (32 bytes)
 
 	; --- I/O Ports ---
 PORT_KBD_STATUS:    equ	010h            ; KR3600 keyboard status (bit 0 = data ready)
-PORT_KBD_DATA:      equ	011h            ; KR3600 keyboard data (7-bit ASCII)
+PORT_KBD_DATA:      equ	011h            ; KR3600 keyboard data in; out: probably motor (ports.md)
 PORT_DMA_CH0_ADDR:  equ	040h            ; 8257 DMA channel 0 address (low/high)
 PORT_DMA_CH0_CNT:   equ	041h            ; 8257 DMA channel 0 terminal count (low/high)
 PORT_DMA_MODE:      equ	048h            ; 8257 DMA mode register
@@ -161,17 +162,17 @@ CHAR_ESC:           equ	01bh            ; Escape
 ; ============================================================
 ; init @ 0xF800 — Hardware initialization
 ; Sets SOD (SIM), which banks the ROM out of 0000H-07FFH,
-; initializes the stack, clears the
-; keyboard, sets up PIC interrupt vector for µPD765,
-; configures the 8259 PIC, and falls into main loop.
+; initializes the stack, writes 0 to port 11H, sets up
+; the PIC interrupt vector for the µPD765, configures the
+; 8259 PIC, clears boot_flag, and falls into main loop.
 ; ============================================================
 init:
 	mvi	a,0c0h               ; SIM value: SOD=1, SOE=1
 	sim                          ; SOD high: the ROM leaves 0000H-07FFH
 	lxi	sp,stack_top         ; initialize stack pointer
-		; Clear keyboard data register
+		; Port 11H out = 0 (bits 4-5 probably the motor: ports.md)
 	xra	a                    ; A = 0
-	out	PORT_KBD_DATA        ; clear keyboard latch
+	out	PORT_KBD_DATA        ; port 11H = 0 (motor off, probably)
 		; Install interrupt vector at F7F8h for PIC IR6
 		; (PIC vectors to F7F8h for IR6 based on ICW1/ICW2 config)
 	lxi	h,0f7f8h             ; vector location for IR6
@@ -181,7 +182,7 @@ init:
 	inx	h                    ; F7FAh
 	mvi	m,0fah               ; high byte → JMP FA7Ah (irq_fdc_handler)
 		; Initialize 8259 PIC
-	mvi	a,0f6h               ; ICW1: 8085 mode, vectors at F7xxh, level-trig, single
+	mvi	a,0f6h               ; ICW1: A7-A5=111, interval 4, edge-trig, single, no ICW4
 	out	PORT_PIC_ICW1        ; program PIC
 	mvi	a,0f7h               ; ICW2: vector base high byte = F7h
 	out	PORT_PIC_ICW2        ; set vector page
@@ -214,7 +215,7 @@ main_loop:
 	lxi	d,DEFAULT_START_LBA  ; 0080h = default boot LBA (track 8, sector 1)
 		; Command input loop
 cmd_input:
-	mvi	b,000h               ; no special flags
+	mvi	b,000h               ; B = drive 0 for the CR boot
 	call	get_key_echo         ; read key → C, echo to display
 	mov	a,c                  ; A = typed character
 		; Check for '&' (set relocation base)
@@ -240,7 +241,7 @@ cmd_input:
 	jnz	cmd_error            ; not B either → error
 		; Parse 'B' command: B<drive>:<start_lba>
 	call	parse_hex            ; parse drive number → HL
-	jnc	cmd_error            ; no valid input → error
+	jnc	cmd_error            ; ESC → error
 	mov	a,h                  ; drive high byte
 	ora	a                    ; must be zero
 	jnz	cmd_error            ; drive > 255 → error
@@ -249,26 +250,27 @@ cmd_input:
 	jnc	cmd_error            ; invalid drive
 	mov	b,l                  ; B = drive number
 	call	parse_hex            ; parse start LBA → HL
-	jnc	cmd_error            ; no valid input → error
+	jnc	cmd_error            ; ESC → error
 
 ; ============================================================
 ; boot_floppy @ 0xF879 — Floppy disk boot sequence
 ; Entry: B = drive number (0–3), HL = starting LBA
 ; Spins up drive, sends Specify + Sense Drive Status to the
-; µPD765, determines geometry, recalibrates, then enters the
-; MOS hex record loading loop to load and execute code.
+; µPD765, determines geometry, marks the tracks unknown (the
+; first seek recalibrates), then enters the MOS record
+; loading loop to load and execute code.
 ; ============================================================
 boot_floppy:
 	mvi	a,1                  ; set boot mode
 	sta	boot_flag            ; flag for IRQ handler behavior
-	mvi	a,030h               ; keyboard acknowledge / clear
-	out	PORT_KBD_DATA        ; reset keyboard strobe
+	mvi	a,030h               ; bits 4-5: the motor on, probably (ports.md)
+	out	PORT_KBD_DATA        ; port 11H
 		; Motor spin-up delay (with interrupts enabled for FDC)
 	lxi	d,084c6h             ; delay counter (~34K iterations)
 	ei                           ; enable interrupts
 spinup_delay:
 	xthl                         ; waste cycles
-	xthl                         ; (2 memory accesses per iteration)
+	xthl                         ; (swapped back: HL unchanged)
 	dcx	d                    ; decrement counter
 	mov	a,e                  ; test DE == 0
 	ora	d                    ;
@@ -281,7 +283,7 @@ spinup_delay:
 	mov	a,b                  ; drive number
 	sta	fdc_cmd_drv          ; store in FDC command buffer
 		; Send µPD765 Specify command (set step rate / head load times)
-	lxi	h,floppy_params      ; parameters: SRT=53h, HLT=30h
+	lxi	h,floppy_params      ; Specify parameters 53h, 30h
 	lxi	d,fdc_cmd_buf        ; command buffer
 	mvi	a,FDC_CMD_SPECIFY    ; 03h = Specify
 	stax	d                    ; command byte
@@ -300,12 +302,12 @@ spinup_delay:
 	lxi	h,fdc_cmd_byte       ; command buffer at FC22h
 	mvi	m,FDC_CMD_SENSE_DRV  ; 04h = Sense Drive Status
 	mvi	c,2                  ; 2 bytes: command + drive
-	call	fdc_send_bytes       ; send and wait for result
+	call	fdc_send_bytes       ; send (polled, interrupts off)
 	call	fdc_read_result      ; read ST3 result
 		; Check ST3 bit 3 (Two Side flag) — NOTE: result is discarded
 		; because the unconditional MVI A,40H / ORI 06H below always
-		; builds 046h. The Portal floppy is single-sided, so this
-		; has no practical effect.
+		; builds 046h. Every drive is read as single-sided,
+		; whatever it answers.
 	mov	a,m                  ; ST3 result byte
 	ani	008h                 ; test Two Side bit (bit 3)
 	rlc                          ; shift toward bit 7
@@ -319,7 +321,7 @@ spinup_delay:
 		; Determine disk geometry
 	lxi	h,floppy_geom_rom    ; geometry data table
 	rlc                          ; test bit 7 of command (always 0 → carry=0)
-	mov	a,m                  ; A = sectors per track × heads (28h = 40)
+	mov	a,m                  ; A = 40 (28h): total tracks
 	jnc	single_sided         ; carry=0 → single-sided path (always taken)
 	rlc                          ; (dead code: would double for two-sided)
 single_sided:
@@ -335,7 +337,7 @@ single_sided:
 	shld	buf_remain           ; buffer empty → force first sector read
 
 ; ============================================================
-; parse_record @ 0xF8EF — MOS hex record parsing loop
+; parse_record @ 0xF8EF — MOS record parsing loop
 ; Reads records from floppy via sector buffer. Each record:
 ;   byte 0: length (# of following bytes including type)
 ;   byte 1: record type
@@ -345,7 +347,7 @@ single_sided:
 ;   C2h = Data: load bytes sequentially to memory
 ;   C6h = Execute: jump to address in record
 ;   D2h = Relocation: apply fixups to loaded code
-;   C1h–DBh = other (skip/ignore)
+;   C1h–DAh = other (skipped); below C1h, above DAh: error
 ; ============================================================
 parse_record:
 	call	get_stream_byte      ; read record length
@@ -384,7 +386,7 @@ dispatch_record:
 		; Valid but unhandled type — consume remaining bytes
 skip_record:
 	call	get_stream_byte      ; consume byte (C auto-decrements)
-	jmp	skip_record          ; loops until C=0 triggers return
+	jmp	skip_record          ; at C=0 get_stream_byte goes to parse_record
 
 ; ============================================================
 ; load_data @ 0xF932 — Load data record bytes into RAM
@@ -401,9 +403,9 @@ load_data:
 
 ; ============================================================
 ; apply_reloc @ 0xF93E — Apply relocation fixup record
-; Each byte is a bit mask for 4 consecutive words.
-; For each pair of bits: 1x=error, 01=add base to word,
-; 00=skip word. Advances through memory applying base offset.
+; Each byte holds four 2-bit codes (high pair first), one per
+; byte address from HL: 1x=error, 01=add base to the word
+; there, 00=nothing. HL advances one byte per code.
 ; ============================================================
 apply_reloc:
 	call	get_stream_byte      ; read relocation mask byte
@@ -446,8 +448,8 @@ exec_code:
 ; Returns: A = next byte, C decremented
 ; ============================================================
 get_stream_byte:
-	inr	c                    ; test C (set Z if was 0)
-	dcr	c                    ; restore C
+	inr	c                    ; test C: inr, then
+	dcr	c                    ; dcr restores C, Z set if C=0
 	jnz	stream_has_bytes     ; bytes remaining → read from buffer
 		; Record complete — return to record loop
 	pop	psw                  ; discard caller's return address
@@ -502,7 +504,7 @@ read_sector_lba:
 	push	h                    ; save LBA for return
 	push	d                    ; save geometry
 		; Divide HL by E (sectors per track)
-		; Result: L = quotient (track), A = remainder (sector-1)
+		; Result: HL = quotient (track; only L used), A = remainder (sector-1)
 	xra	a                    ; clear remainder
 	mvi	d,16                 ; 16-bit division (16 iterations)
 div_loop:
@@ -570,7 +572,7 @@ dma_setup:
 	mvi	c,9                  ; 9 command bytes
 	lxi	h,fdc_cmd_byte       ; full Read Data command
 	call	fdc_send_cmd_wait    ; send + wait for interrupt completion
-		; Check result: ST1 bit 7 (End of Cylinder) or bit 2 (No Data)
+		; Check result: irq_status 1 = ST0 normal termination
 	dcr	a                    ; A was irq_status: 1=success
 	jnz	read_error           ; non-zero after DEC → error
 		; Success — increment LBA and return
@@ -580,9 +582,9 @@ dma_setup:
 
 ; ============================================================
 ; read_error @ 0xFA0E — Handle FDC read error
-; Checks if error is recoverable (not-ready vs permanent).
-; If track was never seeked, does recalibrate and retry.
-; Otherwise retries the entire read operation.
+; If ST1 shows End of Cylinder or No Data, marks the drive's
+; track unknown, so the retry recalibrates and seeks again.
+; Either way retries the read (DMA setup on), without limit.
 ; ============================================================
 read_error:
 	lda	fdc_result_st1       ; ST1 result byte
@@ -634,7 +636,7 @@ check_track:
 	cmp	m                    ; same as current?
 	rz                           ; already there → done
 		; Need to seek — issue Seek command
-	ora	a                    ; clear carry
+	ora	a                    ; Z if target is cylinder 0
 	xchg                         ; DE = track cache pointer
 	jz	do_recalibrate       ; target is track 0 → use Recalibrate
 		; Build Seek command: 0Fh, drive+head, cylinder
@@ -666,8 +668,9 @@ seek_after_recal:
 
 ; ============================================================
 ; do_recalibrate @ 0xFA69 — Issue Recalibrate command
-; Sends Recalibrate (07h) + drive byte. Retries if step
-; pulse count exceeded (very far from track 0).
+; Sends Recalibrate (07h) + drive byte. Retries, without
+; limit, until the IRQ reports success (any error retries,
+; e.g. 77 steps without finding track 0).
 ; ============================================================
 do_recalibrate:
 	mvi	b,007h               ; 07h = Recalibrate command
@@ -678,13 +681,13 @@ do_recalibrate:
 	dcr	a                    ; 1 → 0 = success
 	mvi	a,000h               ; (don't affect flags)
 	rz                           ; success → return
-	jmp	do_recalibrate       ; retry (in case 77-step limit hit)
+	jmp	do_recalibrate       ; error (e.g. 77-step limit hit) → retry
 
 ; ============================================================
 ; irq_fdc_handler @ 0xFA7A — Interrupt handler for µPD765
 ; Called via PIC IR6 → vector at F7F8h → JMP here.
-; During boot: just acknowledges PIC and returns.
-; During normal operation: reads FDC result, issues Sense
+; During the spin-up wait (boot_flag=1): just acknowledges
+; the PIC and returns. Otherwise: reads FDC result, issues Sense
 ; Interrupt Status if needed, sets completion flag.
 ; ============================================================
 irq_fdc_handler:
@@ -705,16 +708,16 @@ irq_read_result:
 	lxi	h,fdc_result_st0     ; first result byte
 	mov	a,m                  ; ST0
 	rlc                          ; bit 7 → carry (interrupt code bit 1)
-	jc	irq_error            ; IC bit 1 set → abnormal termination
+	jc	irq_error            ; IC 1x (invalid cmd, ready changed) → error
 	rlc                          ; bit 6 → carry (interrupt code bit 0)
-	jc	irq_error            ; IC bit 0 set → error
+	jc	irq_error            ; IC 01 (abnormal termination) → error
 		; Success — set completion flag = 1
 	mvi	a,1                  ; success
 irq_set_flag:
 	sta	irq_status           ; set completion flag
 irq_ack:
 		; Send EOI to 8259 PIC
-	mvi	a,066h               ; non-specific EOI command
+	mvi	a,066h               ; OCW2: specific EOI, IR6
 	out	PORT_PIC_ICW1        ; acknowledge interrupt
 	pop	h                    ; restore registers
 	pop	b                    ;
@@ -753,7 +756,7 @@ fdc_result_loop:
 	rlc                          ; bit 7 (RQM) → carry
 	jnc	fdc_result_loop      ; wait for RQM=1
 	mov	c,a                  ; save shifted MSR
-	ani	020h                 ; MSR bit 4 (CB) is now bit 5 after RLCA; mask 20h tests it
+	ani	020h                 ; MSR bit 4 (CB) is now bit 5 after rlc; mask 20h tests it
 	rz                           ; CB=0 → command complete, return
 	mov	a,c                  ; restore shifted MSR
 	rlc                          ; bit 6 (DIO) → carry
@@ -813,8 +816,9 @@ wait_for_irq:
 ; ============================================================
 
 ; --- Floppy Parameters (for Specify command) ---
-; Byte 1 (SRT|HUT): SRT=5 (11ms step), HUT=3 (96ms unload)
+; Byte 1 (SRT|HUT): SRT=5 (11ms step), HUT=3 (48ms unload)
 ; Byte 2 (HLT|ND):  HLT=24 (48ms load), ND=0 (DMA mode)
+; (times for an 8 MHz FDC clock; double them at 4 MHz)
 
 floppy_params:
 	db	053h                 ; Specify param 1: SRT=5, HUT=3
@@ -829,14 +833,16 @@ fdc_read_params:
 
 ; ============================================================
 ; parse_hex @ 0xFB05 — Parse hex number from keyboard
-; Reads up to 9 hex digits, building result in HL.
+; Takes up to 8 hex digits, building result in HL.
 ; Terminates on non-hex character or ESC.
-; Returns: HL = parsed value
-;          C = terminating character
-;          Carry set = valid number parsed
-;          Carry clear = ESC or no input
+; Returns: HL = parsed value (0 if no digit)
+;          BC preserved
+;          Carry set = ended by a non-hex key other than ESC
+;          Carry clear = ESC
+; A 9th digit jumps to hex_max_digits with the caller's BC
+; still pushed: its ret goes to the address in BC.
 ; ============================================================
-	db	032h                 ; (orphan byte — unreachable padding)
+	db	032h                 ; (orphan byte — nothing reads it)
 parse_hex:
 	push	b                    ; save caller's BC
 	lxi	h,0                  ; initialize result = 0
@@ -857,7 +863,7 @@ hex_valid_digit:
 	adi	00ah                 ; 'A'-'F' → 10-15; '0'-'9' (F6H-FFH) → 0-9
 	ora	a                    ; clear carry (valid digit)
 	dcr	b                    ; decrement max digit counter
-	jz	hex_max_digits       ; 9 digits reached → return
+	jz	hex_max_digits       ; 9th digit → ret pops the pushed BC
 		; Shift HL left 4 bits and insert new digit
 	dad	h                    ; HL × 2
 	dad	h                    ; HL × 4
@@ -874,11 +880,11 @@ hex_end_char:
 	pop	b                    ; restore caller's BC
 	jz	hex_max_digits       ; ESC → return carry=0 (abort)
 	stc                          ; set carry (valid number parsed)
-	ret                          ; return: HL=number, C=terminator, CF=1
+	ret                          ; return: HL=number, BC restored, CF=1
 
 hex_max_digits:
-	ora	a                    ; clear carry (no valid termination / abort)
-	ret                          ; return: CF=0
+	ora	a                    ; clear carry (ESC, or the 9th digit)
+	ret                          ; return: CF=0 (9th digit: to BC's address)
 
 ; ============================================================
 ; cmd_terminal @ 0xFB3E — Transparent terminal mode (*)
@@ -894,7 +900,7 @@ terminal_loop:
 	cpi	CHAR_CR              ; CR?
 	jz	terminal_newline     ; → reset to line start
 	cpi	CHAR_LF              ; LF?
-	jz	terminal_newline     ; → same as CR
+	jz	terminal_newline     ; → same path as CR
 	inr	b                    ; advance column counter
 	mov	a,b                  ; current column
 	cpi	DISP_WIDTH           ; reached 32 (display full)?
@@ -902,7 +908,7 @@ terminal_loop:
 	call	clear_line           ; display full → clear line
 terminal_newline:
 	mvi	b,0                  ; reset column to 0
-	call	putchar              ; output the CR/LF (resets cursor)
+	call	putchar              ; CR/LF resets cursor; full line: the key
 	jmp	terminal_loop        ; continue
 terminal_echo:
 	call	putchar              ; echo character to display
@@ -914,7 +920,7 @@ terminal_echo:
 ; ============================================================
 cmd_go:
 	call	parse_hex            ; parse hex address → HL
-	jnc	cmd_error            ; no valid address → error
+	jnc	cmd_error            ; ESC → error
 	pchl                         ; jump to address
 
 ; ============================================================
@@ -923,7 +929,7 @@ cmd_go:
 ; ============================================================
 cmd_ampersand:
 	call	parse_hex            ; parse hex address → HL
-	jnc	cmd_error            ; no valid address → error
+	jnc	cmd_error            ; ESC → error
 	shld	reloc_base           ; store as new relocation base
 	jmp	cmd_input            ; back to command input
 
@@ -1087,12 +1093,12 @@ print_str_loop:
 	ret
 
 ; ============================================================
-; RAM Variables and Padding (FC1Bh–FFE8h)
-; The remainder of the ROM image is all zeros. This area
-; becomes uninitialized RAM after the bootstrap copies the
-; code to F800h. Only the first ~36 bytes (FC1Bh–FC3Eh) are
-; used as variables; the sector buffer (FC3Fh–FD3Eh), stack
-; area, cursor pointer, and display buffer live beyond.
+; Padding (ROM 0432H–07FFH)
+; The remainder of the ROM image is all zeros. The bootstrap
+; copies only the first of them (to FC1Bh); the RAM from
+; FC1Bh on is not set by the copy. FC1Bh–FC3Eh hold the
+; variables; the sector buffer (FC3Fh–FD3Eh), stack area,
+; cursor pointer, and display buffer live beyond.
 ; ============================================================
 	dephase
 	db	974 dup (0)          ; pad to match 2048-byte ROM image

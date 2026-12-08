@@ -20,9 +20,9 @@ See [hardware docs](../docs/hardware.md) for more information.
 [portal.asm](portal.asm) is its disassembly, annotated: assembled with
 asl, it gives portal.bin byte for byte (`make check` verifies it). It
 comes from micral-p2's portal/disasm (May 2026, in Z80 syntax),
-translated to 8085 mnemonics. Its comments are that work's; a few were
-wrong and are corrected (the ROM banked out by SOD, the hex parser), the
-rest are not all checked against the code.
+translated to 8085 mnemonics. Its comments are that work's, every one
+checked against the code (2026-12-08): about 50 were wrong and are
+corrected, the ones that cannot be settled from the code say so.
 
 Sources are marked as in [ports.md](../docs/ports.md): **known** (the
 code), **seen** (in the emulator, which boots the archive's disks with
@@ -33,10 +33,10 @@ this ROM), **guess**.
 | ROM | Runs at | What |
 |---|---|---|
 | 0000H-0016H | 0000H | the bootstrap: copies the monitor to RAM, jumps to it |
-| 0017H-0432H | F800H-FC1AH | the monitor, 1052 bytes |
-| 0433H-07FFH | | zeros |
+| 0017H-0431H | F800H-FC1AH | the monitor, 1051 bytes |
+| 0432H-07FFH | | zeros (the bootstrap copies 1052 bytes: the first zero goes along, to FC1BH) |
 
-1075 bytes are used. At reset the ROM is at 0000H-07FFH, over the RAM,
+1074 bytes are used. At reset the ROM is at 0000H-07FFH, over the RAM,
 while the 8085's SOD output is low; the monitor's first instructions set
 SOD (`sim`), and RAM is there from then on **known**.
 
@@ -44,16 +44,18 @@ SOD (`sim`), and RAM is there from then on **known**.
 
 1. The bootstrap disables interrupts, copies the monitor to F800H and
    jumps there.
-2. `init` (F800H) sets SOD and the stack (FD5DH), clears the keyboard's
-   latch, writes `JMP FA7AH` at F7F8H, the vector of the 8259's IR6 (the
+2. `init` (F800H) sets SOD and the stack (FD5DH), writes 0 to port 11H
+   (the motor off, probably: [ports.md](../docs/ports.md)), writes
+   `JMP FA7AH` at F7F8H, the vector of the 8259's IR6 (the
    floppy controller), and sets up the 8259: 8085 mode, vectors at
    F7xxH, only IR6 unmasked.
 3. `main_loop` (F824H) clears the display, shows ` PORTAL..` and waits
    for a command, the relocation base at 0110H and the first sector at
    128 **known**; the prompt and the echo of typed keys are **seen**.
-4. Booting: the motor on (port 11H), a wait, the 765's Specify (step
-   rate 11 ms, head load 48 ms, head unload 96 ms), the drives' tracks
-   set unknown, Sense Drive Status, then the MOS records read sector
+4. Booting: the motor on (30H to port 11H, probably), a wait, the
+   765's Specify (53H, 30H: step rate 11 ms, head load 48 ms, head
+   unload 48 ms if the 765's clock is 8 MHz; twice that at 4 MHz, which
+   a 5.25" drive suggests: not known), the drives' tracks set unknown, Sense Drive Status, then the MOS records read sector
    by sector through DMA channel 0 and loaded **known**. An empty
    drive: the read is retried for ever **seen**.
 
@@ -72,9 +74,16 @@ bytes **known**.
 | `&`*address* | sets the relocation base for the MOS records |
 | `*` | echoes the keys on the display, for ever (only a reset leaves) |
 
-Numbers are hexadecimal, `0`-`9` and `A`-`F` (not lowercase), ended by
-any other key; Esc gives up. A key that is no command shows `#` and the
-prompt again **known**; the prompt comes back at once **seen**.
+Numbers are hexadecimal, `0`-`9` and `A`-`F` (not lowercase), up to 8
+digits, ended by any other key; no digit is 0 (`G` and Return jumps to
+0000H). Esc gives up, and so does a key that is no command: `#`, and
+the prompt again **known**; the prompt comes back at once **seen**.
+
+A 9th digit is a bug: the hex parser returns without restoring the
+stack, to the address its caller had in BC, in low RAM **known**. In the
+emulator, whose RAM starts as zeros (`nop`s), the CPU slides up to
+F800H and the monitor starts again **seen**; on the real machine, RAM
+holds whatever it held: a crash, probably **guess**.
 
 ### MOS records
 
