@@ -56,6 +56,20 @@ Male connector on motherboard:
 
 The connector is a male 3.68mm pitch PCB mount connector. One matching connector is Amp 770356-1.
 
+#### Back panel
+
+[Photo](../images/back_ports.jpg). Three serial connectors, female, and the power:
+
+Connector | Label            | Header | Role
+--------- | ---------------- | ------ | ----
+DB37, top | (none)           | P5     | Synchronous line (the SCN2652, ports 20H-27H, used by TELECOM and SYSPOT), probably RS-449 / V.36, the standard that uses a DB37
+DB25, middle | TELETRANSMISSION | P4  | The same synchronous line, V.24
+DB25, bottom | ASYNCHRONE V24   | P3  | Asynchronous line (the 6402, ports 00H and 01H); the Epson printer of disks 0001, 0020 and 0021 plugs in here
+Toggle    | (none)           | P9?    | Reset button, probably
+Rocker, IEC inlet, two fuses | | P7 (through the power supply) | Power
+
+There is no parallel port and no expansion connector on the outside: P11, the only candidate for a bus, stays inside.
+
 ## Printer
 
 Thermal printer manufactured by Telpar, inc. Specifications match the PS-48 described in Radio Electrnics from March 1979.
